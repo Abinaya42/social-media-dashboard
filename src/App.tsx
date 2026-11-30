@@ -14,6 +14,8 @@ import { ViewerDashboard } from './components/viewer/ViewerDashboard';
 import { AccountDetailView } from './components/viewer/AccountDetailView';
 import { AdminPanel } from './components/admin/AdminPanel';
 import { AdminPasswordModal } from './components/admin/AdminPasswordModal';
+import { ConnectAccountsModal } from './components/common/ConnectAccountsModal';
+import { liveMetricsService } from './services/liveMetricsService';
 import { supabase, isSupabaseConfigured } from './services/supabaseClient';
 import {
   RotateCw,
@@ -23,7 +25,9 @@ import {
   Activity,
   Sliders,
   Lock,
-  Radio
+  Radio,
+  Key,
+  CheckCircle2
 } from 'lucide-react';
 
 export function App() {
@@ -35,6 +39,8 @@ export function App() {
   const [userRole, setUserRole] = useState<'admin' | 'viewer'>('viewer');
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState<boolean>(false);
+  const [isConnectModalOpen, setIsConnectModalOpen] = useState<boolean>(false);
+  const [apiStatus, setApiStatus] = useState(() => liveMetricsService.getConnectionStatus());
 
   // Accounts state
   const [accounts, setAccounts] = useState<SocialAccount[]>(INITIAL_ACCOUNTS);
@@ -261,16 +267,36 @@ export function App() {
           </nav>
         </div>
 
-        {/* Bottom Sidebar Box: Simulated Live Feed Card + Mode Switcher */}
+        {/* Bottom Sidebar Box: Live API Connection Card + Mode Switcher */}
         <div className="p-3.5 border-t border-slate-100">
           <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 mb-3">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-              <Radio className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-              <span>Simulated Live Feed</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                {apiStatus.isYouTubeConnected || apiStatus.isInstagramConnected ? (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Live APIs Connected</span>
+                  </>
+                ) : (
+                  <>
+                    <Radio className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
+                    <span>Live Metrics Mode</span>
+                  </>
+                )}
+              </div>
             </div>
             <p className="text-[11px] text-emerald-700/80 font-medium mt-1 leading-snug">
-              Live API keys not configured. Displaying realistic simulated real-time updates.
+              {apiStatus.isYouTubeConnected || apiStatus.isInstagramConnected
+                ? 'YouTube & Instagram live metrics streaming directly into dashboard.'
+                : 'Connect your YouTube API Key or Meta Graph Token for live real-time metrics.'}
             </p>
+            <button
+              onClick={() => setIsConnectModalOpen(true)}
+              className="mt-2.5 w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100/60 transition-colors shadow-2xs"
+            >
+              <Key className="w-3 h-3 text-emerald-600" />
+              <span>{apiStatus.isYouTubeConnected || apiStatus.isInstagramConnected ? 'Manage API Connections' : 'Connect Social APIs'}</span>
+            </button>
           </div>
 
           {/* Viewer vs Admin Pill Switcher */}
@@ -321,6 +347,7 @@ export function App() {
             onRefresh={refreshTelemetry}
             isRefreshing={isRefreshing}
             lastUpdated={lastUpdated}
+            onOpenConnectModal={() => setIsConnectModalOpen(true)}
           />
         )}
 
@@ -411,6 +438,16 @@ export function App() {
           setUserRole('admin');
           setIsPasswordModalOpen(false);
           setCurrentTab('ADMIN');
+        }}
+      />
+
+      {/* Social Accounts & APIs Connection Modal */}
+      <ConnectAccountsModal
+        isOpen={isConnectModalOpen}
+        onClose={() => setIsConnectModalOpen(false)}
+        onCredentialsUpdated={() => {
+          setApiStatus(liveMetricsService.getConnectionStatus());
+          refreshTelemetry();
         }}
       />
     </div>

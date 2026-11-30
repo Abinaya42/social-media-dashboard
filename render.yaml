@@ -14,3 +14,7 @@ services:
         sync: false
       - key: VITE_SUPABASE_ANON_KEY
         sync: false
+      - key: VITE_YOUTUBE_API_KEY
+        sync: false
+      - key: VITE_META_GRAPH_ACCESS_TOKEN
+        sync: false
