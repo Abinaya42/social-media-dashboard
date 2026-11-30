@@ -69,12 +69,27 @@ interface ActivityFeedItem {
 
 export const LiveOverviewDashboard: React.FC<Props> = ({
   accounts,
-  onSelectAccount: _onSelectAccount,
+  onSelectAccount,
   onRefresh,
   isRefreshing,
   lastUpdated,
   onOpenConnectModal
 }) => {
+  // Select account by name helper
+  const handleSelectByName = (name: string) => {
+    if (!onSelectAccount) return;
+    const clean = name.trim().toLowerCase();
+    const match = accounts.find(
+      (a) =>
+        a.accountName.toLowerCase().includes(clean) ||
+        clean.includes(a.accountName.toLowerCase()) ||
+        (a.instagramUsername && a.instagramUsername.toLowerCase() === clean)
+    );
+    if (match) {
+      onSelectAccount(match);
+    }
+  };
+
   // Live Updates Toggle
   const [isLiveActive, setIsLiveActive] = useState(true);
 
@@ -1215,7 +1230,14 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
                       </div>
                       <div className="flex items-center gap-1 text-[11px] text-emerald-700 font-semibold mt-0.5">
                         <span>{post.platform}</span>
-                        <span>{post.channel}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectByName(post.channel)}
+                          title="Enter Account Detail View"
+                          className="hover:underline hover:text-emerald-900 font-bold cursor-pointer"
+                        >
+                          {post.channel}
+                        </button>
                         <a
                           href={post.url}
                           target="_blank"
@@ -1276,7 +1298,14 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 font-bold text-slate-900">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      <span>{item.accountName}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectByName(item.accountName)}
+                        title="Enter Account Detail View"
+                        className="hover:underline hover:text-emerald-700 cursor-pointer text-left"
+                      >
+                        {item.accountName}
+                      </button>
                       <span className="text-[10px] font-semibold text-emerald-700">
                         {item.platform}
                       </span>

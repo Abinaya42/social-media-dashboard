@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: aurametrics
+    name: social-synce-dashboard
     runtime: static
     buildCommand: npm install && npm run build
     staticPublishPath: dist
