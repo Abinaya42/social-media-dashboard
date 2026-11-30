@@ -4,13 +4,8 @@ import { calculateAccountHealth } from '../../services/healthService';
 import {
   ExternalLink,
   CheckCircle2,
-  XCircle,
-  PlaySquare,
-  Camera,
-  Share2,
   AlertTriangle,
-  HelpCircle,
-  Clock
+  HelpCircle
 } from 'lucide-react';
 
 interface Props {
@@ -64,297 +59,285 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
     }
   };
 
-  const getPlatformIcon = () => {
+  const getPlatformTag = () => {
     if (isYouTube) {
-      return <PlaySquare className="w-5 h-5 text-rose-600" />;
+      return (
+        <span className="text-[10px] font-mono-nums font-bold px-1.5 py-0.2 rounded border border-rose-300 bg-rose-50 text-rose-700">
+          YT:FLEET
+        </span>
+      );
     }
     if (account.platformName.toLowerCase().includes('instagram')) {
-      return <Camera className="w-5 h-5 text-emerald-600" />;
+      return (
+        <span className="text-[10px] font-mono-nums font-bold px-1.5 py-0.2 rounded border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D]">
+          IG:FLEET
+        </span>
+      );
     }
-    return <Share2 className="w-5 h-5 text-emerald-600" />;
+    return (
+      <span className="text-[10px] font-mono-nums font-bold px-1.5 py-0.2 rounded border border-slate-300 bg-slate-50 text-slate-700">
+        WEB:FLEET
+      </span>
+    );
   };
 
   return (
     <div
       onClick={() => onSelectAccount(account)}
-      className="group relative cursor-pointer rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:shadow-md transition-all duration-150 flex flex-row h-[320px] w-full overflow-hidden"
+      className="ledger-slip group cursor-pointer flex flex-row h-[325px] w-full overflow-hidden"
     >
-      {/* LEFT / MAIN BODY OF CARD */}
-      <div className="flex-1 p-4 flex flex-col justify-between h-full min-w-0 bg-white">
-        {/* Account Header with Live Indicators */}
+      {/* MAIN WORKSHEET / CONTROL SLIP BODY */}
+      <div className="flex-1 p-3.5 flex flex-col justify-between h-full min-w-0 bg-white">
+        
+        {/* SLIP HEADER: Slot ID, Title, Operator & External Trigger */}
         <div>
-          {/* Top Live Bar */}
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 text-[10px] font-bold">
-            <div className="flex items-center gap-1.5 text-emerald-700">
-              <span className="pulse-dot-green" />
-              <span className="uppercase tracking-wider">LIVE TELEMETRY</span>
+          {/* Top Operational Stamp Row */}
+          <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-[#E3ECE3] text-[10px] font-mono-nums">
+            <div className="flex items-center gap-1.5">
+              <span className="font-extrabold px-1.5 py-0.2 rounded bg-slate-900 text-white">
+                {account.slotId || '#00'}
+              </span>
+              {getPlatformTag()}
+              <span className="text-slate-400 font-bold">|</span>
+              <span className="text-slate-600 truncate max-w-[120px] font-bold">
+                {account.categoryName}
+              </span>
             </div>
-            <div className="flex items-center gap-1 text-slate-400 font-mono tabular-nums">
-              <Clock className="w-3 h-3" />
-              <span>Synced Live</span>
+
+            {/* Live Delta Tick Indicator */}
+            <div className="flex items-center gap-1 font-bold">
+              <span className="ping-green-manual" />
+              <span className="text-[#15803D] bg-[#F0FDF4] px-1 py-0.2 rounded border border-[#86EFAC] live-delta-tick">
+                &Delta; +{account.liveDeltaViews ?? 0} views
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50">
-                {getPlatformIcon()}
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider block truncate text-emerald-700">
-                  {account.platformName} &bull; {account.categoryName}
-                </span>
-                <h3 className="text-sm sm:text-base font-extrabold tracking-tight truncate text-slate-900 group-hover:text-emerald-700 transition-colors">
-                  {account.accountName}
-                </h3>
-              </div>
+          {/* Account Title & External Trigger Button */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h3 className="text-sm font-extrabold tracking-tight truncate text-slate-900 group-hover:text-[#15803D] transition-colors">
+                {account.accountName}
+              </h3>
+              <p className="text-[10px] font-mono-nums text-slate-400 truncate">
+                OP: {account.inChargePerson || 'UNASSIGNED'} &bull; CH: {account.channelId ? account.channelId.slice(0, 14) + '...' : 'DIRECT'}
+              </p>
             </div>
 
-            {/* In-Charge Person & External Link */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={handleExternalClick}
-                title="Open official channel in new tab"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition-colors"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-              </button>
-            </div>
+            <button
+              onClick={handleExternalClick}
+              title="Open Official Channel Link"
+              className="btn-tactile-neutral p-1.5 shrink-0"
+            >
+              <ExternalLink className="h-3 w-3" />
+            </button>
           </div>
         </div>
 
-        {/* BOX 1: PLATFORM-SPECIFIC LIFETIME METRICS */}
-        <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 relative transition-all">
-          <div className="flex items-center justify-between gap-1.5 mb-1">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white shrink-0">
-                Box 1
+        {/* BOX 1: LIFETIME BENCHMARK ROW */}
+        <div className="rounded border border-[#D7E2D7] bg-[#F8FAF8] p-2 relative font-mono-nums">
+          <div className="flex items-center justify-between gap-1 mb-1">
+            <div className="flex items-center gap-1">
+              <span className="px-1 py-0.2 rounded text-[9px] font-extrabold uppercase bg-slate-800 text-white">
+                B1
               </span>
-              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-700 truncate">
+              <span className="text-[10px] font-bold uppercase text-slate-700">
                 Lifetime Metrics
               </span>
             </div>
 
-            {/* STATUS BADGE: Green or Red */}
+            {/* Status Stamp: Green or Red */}
             <div
               className="relative shrink-0"
               onMouseEnter={() => setHoveredBadge('BOX1')}
               onMouseLeave={() => setHoveredBadge(null)}
             >
               <span
-                className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wide border flex items-center gap-1 cursor-help whitespace-nowrap ${
+                className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase border flex items-center gap-1 ${
                   isBox1Green
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                    ? 'bg-[#F0FDF4] text-[#15803D] border-[#86EFAC]'
                     : isBox1Red
-                    ? 'bg-rose-50 text-rose-800 border-rose-300'
+                    ? 'bg-[#FEF2F2] text-[#DC2626] border-[#FCA5A5]'
                     : 'bg-slate-100 text-slate-600 border-slate-300'
                 }`}
               >
-                {isBox1Red && <AlertTriangle className="w-3 h-3 text-rose-600" />}
-                {isBox1Green && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
-                {isBox1Grey && <HelpCircle className="w-3 h-3 text-slate-400" />}
+                {isBox1Red && <AlertTriangle className="w-2.5 h-2.5 text-[#DC2626]" />}
+                {isBox1Green && <CheckCircle2 className="w-2.5 h-2.5 text-[#15803D]" />}
+                {isBox1Grey && <HelpCircle className="w-2.5 h-2.5 text-slate-400" />}
                 <span>{box1.label}</span>
               </span>
 
-              {/* TOOLTIP */}
+              {/* Tooltip */}
               {hoveredBadge === 'BOX1' && (
-                <div className="absolute right-0 bottom-full mb-2 z-50 w-64 rounded-lg bg-slate-900 text-white p-3 shadow-xl text-xs text-left animate-in fade-in duration-100 border border-slate-700">
-                  <div className="flex items-center gap-1.5 font-bold uppercase text-[11px] mb-1 pb-1 border-b border-slate-700 text-emerald-400">
-                    <HelpCircle className="w-3.5 h-3.5" />
-                    <span>Box 1 Health Status</span>
-                  </div>
-                  <p className="font-medium text-xs leading-relaxed text-slate-200">
-                    {box1.reason}
-                  </p>
-                  {box1.target && (
-                    <div className="mt-2 pt-1.5 border-t border-slate-700 text-[11px] flex justify-between font-mono tabular-nums">
-                      <span>Current: <strong>{box1.actual?.toLocaleString() ?? 'N/A'}</strong></span>
-                      <span>Target: <strong className="text-emerald-400">{box1.target?.toLocaleString() ?? 'N/A'}</strong></span>
-                    </div>
-                  )}
+                <div className="absolute right-0 bottom-full mb-1.5 z-50 w-60 rounded border border-slate-700 bg-slate-900 text-white p-2.5 text-[11px]">
+                  <p className="font-bold text-[#86EFAC] mb-1">BOX 1 LIFETIME RULE:</p>
+                  <p className="font-medium text-slate-200 leading-snug">{box1.reason}</p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Current Lifetime Data - Clean Tabular Numbers */}
-          <div className="grid grid-cols-3 gap-1.5 pt-1 text-center font-mono tabular-nums">
-            <div className="border-r border-slate-200 pr-1">
-              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
+          {/* Three Tabular Columns */}
+          <div className="grid grid-cols-3 gap-1 pt-1 text-center divide-x divide-[#E3ECE3]">
+            <div className="pr-1">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
                 {isYouTube ? 'Subscribers' : 'Followers'}
               </span>
-              <span className="text-sm sm:text-base font-extrabold block leading-tight text-slate-900 mt-0.5">
-                {account.lifetimeSubscribers !== null ? account.lifetimeSubscribers.toLocaleString() : 'No data'}
+              <span className="text-xs sm:text-sm font-extrabold block text-slate-900">
+                {account.lifetimeSubscribers !== null ? account.lifetimeSubscribers.toLocaleString() : 'N/A'}
               </span>
-              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
-                {account.targets.minSubscribers ? `Tgt: ${account.targets.minSubscribers.toLocaleString()}` : 'Tgt: Unset'}
+              <span className="text-[8px] text-slate-400 block font-normal">
+                Tgt: {account.targets.minSubscribers?.toLocaleString() ?? 'Unset'}
               </span>
             </div>
 
-            <div className="border-r border-slate-200 px-1">
-              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
-                {isYouTube ? 'Content' : 'Posts'}
+            <div className="px-1">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
+                Published
               </span>
-              <span className="text-sm sm:text-base font-extrabold block leading-tight text-slate-900 mt-0.5">
+              <span className="text-xs sm:text-sm font-extrabold block text-slate-900">
                 {account.lifetimePosts !== null ? account.lifetimePosts : '0'}
               </span>
-              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
-                Active Fleet
+              <span className="text-[8px] text-slate-400 block font-normal">
+                Total Files
               </span>
             </div>
 
             <div className="pl-1">
-              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
                 Total Views
               </span>
-              <span className="text-sm sm:text-base font-extrabold block leading-tight text-slate-900 mt-0.5">
+              <span className="text-xs sm:text-sm font-extrabold block text-slate-900">
                 {account.lifetimeViews !== null ? account.lifetimeViews.toLocaleString() : '0'}
               </span>
-              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
-                {account.targets.minLifetimeViews ? `Tgt: ${account.targets.minLifetimeViews.toLocaleString()}` : 'Tgt: Unset'}
+              <span className="text-[8px] text-slate-400 block font-normal">
+                Tgt: {account.targets.minLifetimeViews?.toLocaleString() ?? 'Unset'}
               </span>
             </div>
           </div>
         </div>
 
-        {/* BOX 2: DAY UPDATES ONLY */}
-        <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 relative transition-all">
-          <div className="flex items-center justify-between gap-1.5 mb-1">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-slate-700 text-white shrink-0">
-                Box 2
+        {/* BOX 2: TODAY 24H ACTIVITY ROW */}
+        <div className="rounded border border-[#D7E2D7] bg-[#F8FAF8] p-2 relative font-mono-nums">
+          <div className="flex items-center justify-between gap-1 mb-1">
+            <div className="flex items-center gap-1">
+              <span className="px-1 py-0.2 rounded text-[9px] font-extrabold uppercase bg-slate-700 text-white">
+                B2
               </span>
-              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-700 truncate">
-                Today's Activity
+              <span className="text-[10px] font-bold uppercase text-slate-700">
+                24h Performance
               </span>
             </div>
 
-            {/* STATUS BADGE: Green or Red */}
+            {/* Status Stamp: Green or Red */}
             <div
               className="relative shrink-0"
               onMouseEnter={() => setHoveredBadge('BOX2')}
               onMouseLeave={() => setHoveredBadge(null)}
             >
               <span
-                className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wide border flex items-center gap-1 cursor-help whitespace-nowrap ${
+                className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase border flex items-center gap-1 ${
                   isBox2Green
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                    ? 'bg-[#F0FDF4] text-[#15803D] border-[#86EFAC]'
                     : isBox2Red
-                    ? 'bg-rose-50 text-rose-800 border-rose-300'
+                    ? 'bg-[#FEF2F2] text-[#DC2626] border-[#FCA5A5]'
                     : 'bg-slate-100 text-slate-600 border-slate-300'
                 }`}
               >
-                {isBox2Red && <AlertTriangle className="w-3 h-3 text-rose-600" />}
-                {isBox2Green && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
-                {isBox2Grey && <HelpCircle className="w-3 h-3 text-slate-400" />}
+                {isBox2Red && <AlertTriangle className="w-2.5 h-2.5 text-[#DC2626]" />}
+                {isBox2Green && <CheckCircle2 className="w-2.5 h-2.5 text-[#15803D]" />}
+                {isBox2Grey && <HelpCircle className="w-2.5 h-2.5 text-slate-400" />}
                 <span>{box2.label}</span>
               </span>
 
-              {/* TOOLTIP */}
+              {/* Tooltip */}
               {hoveredBadge === 'BOX2' && (
-                <div className="absolute right-0 bottom-full mb-2 z-50 w-64 rounded-lg bg-slate-900 text-white p-3 shadow-xl text-xs text-left animate-in fade-in duration-100 border border-slate-700">
-                  <div className="flex items-center gap-1.5 font-bold uppercase text-[11px] mb-1 pb-1 border-b border-slate-700 text-emerald-400">
-                    <HelpCircle className="w-3.5 h-3.5" />
-                    <span>Box 2 Activity Status</span>
-                  </div>
-                  <p className="font-medium text-xs leading-relaxed text-slate-200">
-                    {box2.reason}
-                  </p>
-                  {isBox1Red && (
-                    <div className="mt-2 text-[11px] font-bold text-rose-300 bg-rose-950 p-1.5 rounded border border-rose-700">
-                      * Rule Enforced: Box 2 locked to RED because Box 1 (Lifetime) targets failed.
-                    </div>
-                  )}
+                <div className="absolute right-0 bottom-full mb-1.5 z-50 w-60 rounded border border-slate-700 bg-slate-900 text-white p-2.5 text-[11px]">
+                  <p className="font-bold text-[#86EFAC] mb-1">BOX 2 ACTIVITY RULE:</p>
+                  <p className="font-medium text-slate-200 leading-snug">{box2.reason}</p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Today's Metrics - Clean Tabular Numbers */}
-          <div className="grid grid-cols-3 gap-1.5 pt-1 text-center font-mono tabular-nums">
-            <div className="border-r border-slate-200 pr-1">
-              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
-                {isYouTube ? 'Content 24h' : 'Posts 24h'}
+          {/* Three Tabular Columns */}
+          <div className="grid grid-cols-3 gap-1 pt-1 text-center divide-x divide-[#E3ECE3]">
+            <div className="pr-1">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
+                Posts 24h
               </span>
-              <span className="text-sm sm:text-base font-extrabold block leading-tight text-slate-900 mt-0.5">
-                {account.todayPosts !== null ? `${account.todayPosts}` : '0'}
+              <span className="text-xs sm:text-sm font-extrabold block text-slate-900">
+                {account.todayPosts ?? 0}
               </span>
-              <span className="text-[9px] block truncate font-semibold text-emerald-700 mt-0.5 font-sans">
+              <span className="text-[8px] text-[#15803D] block font-bold">
                 Goal: {account.targets.dailyPostsTarget ?? 5}/d
               </span>
             </div>
 
-            <div className="border-r border-slate-200 px-1">
-              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
+            <div className="px-1">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
                 Views 24h
               </span>
-              <span className="text-sm sm:text-base font-extrabold block leading-tight text-emerald-700 mt-0.5">
+              <span className="text-xs sm:text-sm font-extrabold block text-[#15803D]">
                 {account.todayViews !== null ? account.todayViews.toLocaleString() : '0'}
               </span>
-              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
-                {account.targets.dailyViewsTarget ? `Tgt: ${account.targets.dailyViewsTarget.toLocaleString()}` : 'Tgt: Unset'}
+              <span className="text-[8px] text-slate-400 block font-normal">
+                Tgt: {account.targets.dailyViewsTarget?.toLocaleString() ?? 'Unset'}
               </span>
             </div>
 
             <div className="pl-1">
-              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
                 Growth 24h
               </span>
-              <span className="text-sm sm:text-base font-extrabold block leading-tight text-emerald-700 mt-0.5">
+              <span className="text-xs sm:text-sm font-extrabold block text-[#15803D]">
                 +{account.todayGrowth ?? 0}
               </span>
-              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
-                {account.targets.dailyFollowerGrowthTarget ? `Goal: +${account.targets.dailyFollowerGrowthTarget}` : 'Goal: Unset'}
+              <span className="text-[8px] text-slate-400 block font-normal">
+                Goal: +{account.targets.dailyFollowerGrowthTarget ?? 'Unset'}
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* RIGHT AUDIT WIDGET - Distinct Green / Red Status */}
+      {/* RIGHT VERTICAL VERIFICATION STAMP PUNCH */}
       <div
-        className={`w-24 sm:w-26 border-l p-3 flex flex-col items-center justify-between text-center shrink-0 transition-colors ${
+        className={`w-24 sm:w-26 border-l p-2.5 flex flex-col items-center justify-between text-center shrink-0 font-mono-nums ${
           hasPostedToday
-            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
-            : 'bg-rose-50/70 border-rose-200 text-rose-900'
+            ? 'bg-[#F0FDF4] border-[#86EFAC] text-[#14532D]'
+            : 'bg-[#FEF2F2] border-[#FCA5A5] text-[#7F1D1D]'
         }`}
       >
-        <div className="flex flex-col items-center justify-center pt-2">
+        <div className="flex flex-col items-center justify-center pt-1">
           <div
-            className={`w-7 h-7 rounded-full flex items-center justify-center mb-1.5 shadow-xs ${
-              hasPostedToday
-                ? 'bg-emerald-600 text-white'
-                : 'bg-rose-600 text-white'
+            className={`w-6 h-6 rounded flex items-center justify-center mb-1 text-white font-bold text-xs ${
+              hasPostedToday ? 'bg-[#15803D]' : 'bg-[#DC2626]'
             }`}
           >
-            {hasPostedToday ? (
-              <CheckCircle2 className="w-4 h-4" />
-            ) : (
-              <XCircle className="w-4 h-4" />
-            )}
+            {hasPostedToday ? '✓' : '✗'}
           </div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider block">
-            {hasPostedToday ? 'POSTED' : 'PENDING'}
+          <span className="text-[10px] font-extrabold uppercase tracking-wider block">
+            {hasPostedToday ? 'VERIFIED' : 'DEFICIT'}
           </span>
-          <span className="text-[9px] font-bold opacity-75 block mt-0.5">
-            {hasPostedToday ? 'Verified' : 'No Post'}
-          </span>
-        </div>
-
-        {/* In-Charge Person Tag */}
-        <div className="w-full py-1 text-center border-t border-b border-black/5">
-          <span className="text-[8px] uppercase font-bold text-slate-500 block">Owner</span>
-          <span className="text-[10px] font-bold block truncate max-w-full text-slate-800">
-            {account.inChargePerson || 'Unassigned'}
+          <span className="text-[8px] font-bold opacity-75 block">
+            {hasPostedToday ? 'DISPATCHED' : 'PENDING'}
           </span>
         </div>
 
-        {/* Daily Goal Count */}
-        <div className="pb-1 text-center font-mono tabular-nums">
-          <span className="text-[8px] uppercase font-bold text-slate-500 block font-sans">Daily Goal</span>
-          <span className="text-xs font-extrabold block text-slate-900">
+        {/* Cadence Count */}
+        <div className="w-full py-1.5 border-t border-b border-black/10 text-center">
+          <span className="text-[8px] uppercase font-bold text-slate-500 block font-sans">
+            DAILY CADENCE
+          </span>
+          <span className="text-xs font-extrabold block text-slate-900 mt-0.5">
             {account.todayPosts ?? 0} / {account.targets.dailyPostsTarget ?? 5}
           </span>
+        </div>
+
+        {/* Bottom Slot Stamp */}
+        <div className="text-[9px] font-bold text-slate-400">
+          SLOT {account.slotId || '#00'}
         </div>
       </div>
     </div>

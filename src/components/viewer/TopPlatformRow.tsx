@@ -1,6 +1,5 @@
 import React from 'react';
 import { SocialAccount } from '../../types';
-import { PlaySquare, Camera, CheckCircle2, XCircle, Users, Eye } from 'lucide-react';
 
 interface Props {
   accounts: SocialAccount[];
@@ -21,168 +20,153 @@ export const TopPlatformRow: React.FC<Props> = ({ accounts }) => {
   const igTodayViews = igAccounts.reduce((sum, a) => sum + (a.todayViews || 0), 0);
 
   return (
-    <div className="space-y-3">
-      {/* Section Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-2.5">
+      {/* Station Section Label */}
+      <div className="flex items-center justify-between px-1 text-[11px] font-mono-nums">
         <div className="flex items-center gap-2">
-          <span className="pulse-dot-green" />
-          <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">
-            Social Synce Primary Fleets &bull; Real-time Telemetry
-          </h2>
+          <span className="font-extrabold text-slate-800 uppercase tracking-wider">
+            PRIMARY FLEET WORKBENCHES // TELEMETRY MONITORS
+          </span>
+          <span className="text-slate-400">|</span>
+          <span className="text-slate-500">{accounts.length} REGISTERED FLEETS</span>
         </div>
-        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800">
-          {accounts.length} Active Fleets Monitored
-        </span>
+        <span className="text-[#15803D] font-bold">● PROTOCOL VERIFIED</span>
       </div>
 
-      {/* Fleets Grid: YouTube & Instagram */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* YOUTUBE FLEET */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between shadow-xs hover:border-emerald-300 transition-colors">
+      {/* Fleets Grid: YouTube & Instagram Workbenches */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        {/* YOUTUBE WORKBENCH */}
+        <div className="bg-white border border-[#D7E2D7] rounded p-3.5 flex flex-col justify-between shadow-xs">
           {/* Header */}
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-600">
-                <PlaySquare className="w-5 h-5" />
-              </div>
+          <div className="flex items-center justify-between pb-2 border-b border-[#E3ECE3]">
+            <div className="flex items-center gap-2">
+              <span className="px-1.5 py-0.5 rounded border border-rose-300 bg-rose-50 text-rose-700 font-mono-nums font-bold text-[10px]">
+                YT:MONITOR
+              </span>
               <div>
-                <h3 className="text-base font-extrabold text-slate-900">
-                  YouTube Fleet
+                <h3 className="text-sm font-extrabold text-slate-900 leading-tight">
+                  YouTube Fleet Registry
                 </h3>
-                <p className="text-xs font-medium text-slate-500">
-                  {ytAccounts.length} Verified Channels Monitored
+                <p className="text-[10px] font-mono-nums text-slate-400">
+                  {ytAccounts.length} Verified Broadcast Channels
                 </p>
               </div>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              LIVE TELEMETRY
+            <span className="text-[10px] font-mono-nums font-bold px-1.5 py-0.2 rounded border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D]">
+              ● LIVE
             </span>
           </div>
 
-          {/* Metric Stats Flow - Tabular Numbers */}
-          <div className="grid grid-cols-2 gap-4 py-4 font-mono tabular-nums">
+          {/* Tabular Stats Grid */}
+          <div className="grid grid-cols-2 gap-3 py-3 font-mono-nums text-center divide-x divide-[#E3ECE3]">
             <div>
-              <span className="text-[11px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
                 Total Subscribers
               </span>
-              <div className="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900">
+              <div className="text-xl font-extrabold text-slate-900 mt-0.5">
                 {ytSubs.toLocaleString()}
               </div>
-              <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1 mt-0.5 font-sans">
-                <Users className="w-3.5 h-3.5" />
-                <span>Audience Reach</span>
+              <span className="text-[9px] text-slate-500 block font-normal">
+                Cumulative Audience
               </span>
             </div>
 
             <div>
-              <span className="text-[11px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
                 Published Content
               </span>
-              <div className="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900">
+              <div className="text-xl font-extrabold text-slate-900 mt-0.5">
                 {ytPosts.toLocaleString()}
               </div>
-              <span className="text-xs font-medium text-slate-500 font-sans">
-                Total Videos Active
+              <span className="text-[9px] text-slate-500 block font-normal">
+                Videos in Library
               </span>
             </div>
           </div>
 
-          {/* Daily Status Banner - Green or Red */}
+          {/* Daily Status Banner - Tactile Green or Red */}
           <div
-            className={`rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold border ${
+            className={`rounded px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-nums font-bold border ${
               ytTodayPosts > 0
-                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                : 'bg-rose-50 border-rose-300 text-rose-900'
+                ? 'bg-[#F0FDF4] border-[#86EFAC] text-[#14532D]'
+                : 'bg-[#FEF2F2] border-[#FCA5A5] text-[#7F1D1D]'
             }`}
           >
-            <div className="flex items-center gap-2">
-              {ytTodayPosts > 0 ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              ) : (
-                <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              )}
-              <span>Today: {ytTodayPosts > 0 ? `${ytTodayPosts} Published Today` : 'Pending (No Posts Today)'}</span>
+            <div className="flex items-center gap-1.5">
+              <span>{ytTodayPosts > 0 ? '✓ [DISPATCH PASSED]:' : '✗ [DISPATCH PENDING]:'}</span>
+              <span>{ytTodayPosts > 0 ? `${ytTodayPosts} Published Today` : 'Zero Releases Today'}</span>
             </div>
-            <div className="flex items-center gap-1 font-mono text-[11px] tabular-nums">
-              <Eye className="w-3.5 h-3.5 opacity-70" />
-              <span>{ytTodayViews.toLocaleString()} views today</span>
+            <div className="text-[11px] font-normal">
+              {ytTodayViews.toLocaleString()} views today
             </div>
           </div>
         </div>
 
-        {/* INSTAGRAM FLEET */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between shadow-xs hover:border-emerald-300 transition-colors">
+        {/* INSTAGRAM WORKBENCH */}
+        <div className="bg-white border border-[#D7E2D7] rounded p-3.5 flex flex-col justify-between shadow-xs">
           {/* Header */}
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-600">
-                <Camera className="w-5 h-5" />
-              </div>
+          <div className="flex items-center justify-between pb-2 border-b border-[#E3ECE3]">
+            <div className="flex items-center gap-2">
+              <span className="px-1.5 py-0.5 rounded border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] font-mono-nums font-bold text-[10px]">
+                IG:MONITOR
+              </span>
               <div>
-                <h3 className="text-base font-extrabold text-slate-900">
-                  Instagram Fleet
+                <h3 className="text-sm font-extrabold text-slate-900 leading-tight">
+                  Instagram Fleet Registry
                 </h3>
-                <p className="text-xs font-medium text-slate-500">
-                  {igAccounts.length} Verified Profiles Monitored
+                <p className="text-[10px] font-mono-nums text-slate-400">
+                  {igAccounts.length} Verified Meta Graph Profiles
                 </p>
               </div>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              LIVE TELEMETRY
+            <span className="text-[10px] font-mono-nums font-bold px-1.5 py-0.2 rounded border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D]">
+              ● LIVE
             </span>
           </div>
 
-          {/* Metric Stats Flow */}
-          <div className="grid grid-cols-2 gap-4 py-4 font-mono tabular-nums">
+          {/* Tabular Stats Grid */}
+          <div className="grid grid-cols-2 gap-3 py-3 font-mono-nums text-center divide-x divide-[#E3ECE3]">
             <div>
-              <span className="text-[11px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
                 Total Followers
               </span>
-              <div className="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900">
+              <div className="text-xl font-extrabold text-slate-900 mt-0.5">
                 {igFollowers.toLocaleString()}
               </div>
-              <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1 mt-0.5 font-sans">
-                <Users className="w-3.5 h-3.5" />
-                <span>Follower Community</span>
+              <span className="text-[9px] text-slate-500 block font-normal">
+                Follower Community
               </span>
             </div>
 
             <div>
-              <span className="text-[11px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
                 Published Content
               </span>
-              <div className="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900">
+              <div className="text-xl font-extrabold text-slate-900 mt-0.5">
                 {igPosts.toLocaleString()}
               </div>
-              <span className="text-xs font-medium text-slate-500 font-sans">
-                Total Posts / Reels
+              <span className="text-[9px] text-slate-500 block font-normal">
+                Total Reels / Posts
               </span>
             </div>
           </div>
 
           {/* Daily Status Banner */}
           <div
-            className={`rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold border ${
+            className={`rounded px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-nums font-bold border ${
               igTodayPosts > 0
-                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                : 'bg-rose-50 border-rose-300 text-rose-900'
+                ? 'bg-[#F0FDF4] border-[#86EFAC] text-[#14532D]'
+                : 'bg-[#FEF2F2] border-[#FCA5A5] text-[#7F1D1D]'
             }`}
           >
-            <div className="flex items-center gap-2">
-              {igTodayPosts > 0 ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              ) : (
-                <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              )}
-              <span>Today: {igTodayPosts > 0 ? `${igTodayPosts} Published Today` : 'Pending (No Posts Today)'}</span>
+            <div className="flex items-center gap-1.5">
+              <span>{igTodayPosts > 0 ? '✓ [DISPATCH PASSED]:' : '✗ [DISPATCH PENDING]:'}</span>
+              <span>{igTodayPosts > 0 ? `${igTodayPosts} Published Today` : 'Zero Releases Today'}</span>
             </div>
-            <div className="flex items-center gap-1 font-mono text-[11px] tabular-nums">
-              <Eye className="w-3.5 h-3.5 opacity-70" />
-              <span>{igTodayViews.toLocaleString()} views today</span>
+            <div className="text-[11px] font-normal">
+              {igTodayViews.toLocaleString()} views today
             </div>
           </div>
         </div>

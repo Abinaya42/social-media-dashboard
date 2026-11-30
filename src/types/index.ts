@@ -102,6 +102,8 @@ export interface SocialAccount {
   todayViews: number | null;
   todayPosts: number | null;
   todayGrowth: number | null;
+  liveDeltaViews?: number;
+  slotId?: string;
 
   // Content items
   topContent?: ContentItem[];

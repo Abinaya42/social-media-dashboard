@@ -22,90 +22,89 @@ export const HealthStatusBox: React.FC<Props> = ({
   const isGrey = result.status === 'GREY';
 
   const badgeColor = isGreen
-    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+    ? 'bg-[#F0FDF4] text-[#15803D] border-[#86EFAC]'
     : isRed
-    ? 'bg-rose-50 text-rose-800 border-rose-300'
+    ? 'bg-[#FEF2F2] text-[#DC2626] border-[#FCA5A5]'
     : 'bg-slate-100 text-slate-700 border-slate-300';
 
   const cardBorder = isGreen
-    ? 'border-emerald-300 hover:border-emerald-400'
+    ? 'border-[#86EFAC]'
     : isRed
-    ? 'border-rose-300 hover:border-rose-400'
-    : 'border-slate-200';
+    ? 'border-[#FCA5A5]'
+    : 'border-[#D7E2D7]';
 
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border bg-white p-5 transition-all duration-150 flex flex-col justify-between shadow-xs ${cardBorder} ${className}`}
+      className={`rounded border bg-white p-3.5 flex flex-col justify-between shadow-xs font-mono-nums ${cardBorder} ${className}`}
     >
-      {/* Top Banner & Title */}
       <div>
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 mb-3">
-          <div className="space-y-0.5 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 shrink-0">
-                {boxNumber}
+        {/* Header Strip */}
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-2 border-b border-[#E3ECE3]">
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-slate-900 text-white">
+                BENCHMARK 0{boxNumber}
               </span>
-              <h4 className="text-[11px] font-bold tracking-wider uppercase truncate text-slate-500">
+              <span className="text-[11px] font-bold uppercase text-slate-600">
                 {title}
-              </h4>
+              </span>
             </div>
-            <p className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900">
+            <p className="text-xs font-extrabold text-slate-900 mt-0.5 font-sans">
               {subtitle}
             </p>
           </div>
 
-          {/* Status Badge */}
+          {/* Compliance Stamp */}
           <div
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-extrabold border tracking-wide uppercase shrink-0 self-start ${badgeColor}`}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold border uppercase shrink-0 self-start ${badgeColor}`}
           >
-            {isGreen && <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />}
-            {isRed && <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />}
-            {isGrey && <HelpCircle className="w-3.5 h-3.5 text-slate-400" />}
+            {isGreen && <ShieldCheck className="w-3 h-3 text-[#15803D]" />}
+            {isRed && <AlertTriangle className="w-3 h-3 text-[#DC2626]" />}
+            {isGrey && <HelpCircle className="w-3 h-3 text-slate-400" />}
             <span>{result.label}</span>
           </div>
         </div>
 
-        {/* Target vs Actual Display - Tabular Numbers */}
+        {/* Tabular Comparison Grid */}
         {(result.actual !== undefined || result.target !== undefined) && (
-          <div className="my-3 grid grid-cols-2 gap-4 py-2.5 border-y border-slate-100 font-mono tabular-nums">
-            <div>
-              <span className="text-[10px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
-                Actual Measured
+          <div className="grid grid-cols-2 gap-3 py-2.5 my-2 border-b border-[#E3ECE3] text-center">
+            <div className="border-r border-[#E3ECE3] pr-2">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
+                ACTUAL MEASURED
               </span>
-              <span className="text-lg font-extrabold tracking-tight mt-0.5 block text-slate-900">
+              <span className="text-base font-extrabold text-slate-900 block mt-0.5">
                 {result.actual !== null && result.actual !== undefined
                   ? typeof result.actual === 'number'
                     ? result.actual.toLocaleString()
                     : result.actual
-                  : 'No telemetry'}
+                  : 'N/A'}
               </span>
             </div>
-            <div>
-              <span className="text-[10px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
-                Target Threshold
+            <div className="pl-2">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block font-sans">
+                TARGET BENCHMARK
               </span>
-              <span className="text-lg font-extrabold tracking-tight mt-0.5 block text-emerald-700">
+              <span className="text-base font-extrabold text-[#15803D] block mt-0.5">
                 {result.target !== null && result.target !== undefined
                   ? typeof result.target === 'number'
                     ? result.target.toLocaleString()
                     : result.target
-                  : 'Unset'}
+                  : 'UNSET'}
               </span>
             </div>
           </div>
         )}
 
-        {/* Diagnostic Reason */}
-        <p className="text-xs font-medium leading-relaxed text-slate-600 mt-2">
+        {/* Operational Reason */}
+        <p className="text-[11px] font-medium leading-relaxed text-slate-600 mt-1 font-sans">
           {result.reason}
         </p>
       </div>
 
-      {/* Footer Rule Note */}
       {boxNumber === 2 && (
-        <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-          <span>* Box 2 requires Box 1 GREEN condition</span>
-          <span className="font-bold text-emerald-700">Strict Verification</span>
+        <div className="mt-2.5 pt-1.5 border-t border-[#E3ECE3] flex items-center justify-between text-[10px] text-slate-400">
+          <span>* MANDATORY: Box 2 locked to RED if Box 1 fails targets</span>
+          <span className="font-bold text-[#15803D]">ENFORCED</span>
         </div>
       )}
     </div>
