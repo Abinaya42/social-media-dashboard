@@ -168,7 +168,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
   const [feedItems, setFeedItems] = useState<ActivityFeedItem[]>([
     {
       id: 'f-1',
-      accountName: 'Podcast Tamil',
+      accountName: 'Podcuts Tamil',
       platform: 'YouTube',
       message: 'New audience growth & post engagement spike',
       time: '10:19:23 am',

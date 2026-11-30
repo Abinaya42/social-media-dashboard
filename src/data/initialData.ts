@@ -380,12 +380,12 @@ export const INITIAL_ACCOUNTS: SocialAccount[] = [
 export const INITIAL_TASKS: DailyTask[] = [
   {
     id: 'task-1',
-    title: 'Publish Daily Episode on Podcast Tamil',
+    title: 'Publish Daily Episode on Podcuts Tamil',
     description: 'Upload full interview audio/video episode with custom thumbnail.',
     targetMetric: 'POSTS',
     targetValue: 1,
     assignedToAccountId: 'acc-yt-2',
-    assignedAccountName: 'Podcast Tamil',
+    assignedAccountName: 'Podcuts Tamil',
     dueDate: '2026-11-29',
     status: 'PENDING',
     completionValue: 0,

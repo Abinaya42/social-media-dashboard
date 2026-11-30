@@ -568,7 +568,7 @@ export const liveMetricsService = {
           title: '+1 New Subscriber on YouTube!',
           delta: 1,
           total: curr,
-          accountName: 'Podcast Tamil',
+          accountName: 'Podcuts Tamil',
           timestamp: nowTime
         });
       } else {
