@@ -21,110 +21,91 @@ export const TopPlatformRow: React.FC<Props> = ({ accounts }) => {
   const igTodayViews = igAccounts.reduce((sum, a) => sum + (a.todayViews || 0), 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="w-2.5 h-2.5 rounded-full"
-            style={{ backgroundColor: 'var(--accent-primary)' }}
-          />
-          <h2
-            className="text-base sm:text-lg font-bold uppercase tracking-wider"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            Primary Social Fleets &bull; Executive Overview
+        <div className="flex items-center gap-2">
+          <span className="pulse-dot-green" />
+          <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">
+            Social Synce Primary Fleets &bull; Real-time Telemetry
           </h2>
         </div>
-        <span
-          className="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full border"
-          style={{
-            backgroundColor: 'var(--bg-secondary)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)'
-          }}
-        >
-          {accounts.length} Active Accounts Verified
+        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800">
+          {accounts.length} Active Fleets Monitored
         </span>
       </div>
 
       {/* Fleets Grid: YouTube & Instagram */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* YOUTUBE FLEET */}
-        <div
-          className="rounded-2xl border p-6 transition-all duration-200 flex flex-col justify-between"
-          style={{
-            backgroundColor: 'var(--bg-card)',
-            borderColor: 'var(--border-subtle)',
-            boxShadow: 'var(--card-shadow)'
-          }}
-        >
+        <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between shadow-xs hover:border-emerald-300 transition-colors">
           {/* Header */}
-          <div className="flex items-center justify-between pb-5 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
-            <div className="flex items-center gap-3.5">
-              <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500">
-                <PlaySquare className="w-6 h-6" />
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-600">
+                <PlaySquare className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                <h3 className="text-base font-extrabold text-slate-900">
                   YouTube Fleet
                 </h3>
-                <p className="text-xs sm:text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-xs font-medium text-slate-500">
                   {ytAccounts.length} Verified Channels Monitored
                 </p>
               </div>
             </div>
 
-            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
-              Live Fleet
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              LIVE TELEMETRY
             </span>
           </div>
 
-          {/* Metric Stats Flow (No unnecessary nested boxes) */}
-          <div className="grid grid-cols-2 gap-4 py-5">
+          {/* Metric Stats Flow - Tabular Numbers */}
+          <div className="grid grid-cols-2 gap-4 py-4 font-mono tabular-nums">
             <div>
-              <span className="text-xs uppercase font-bold tracking-wider block" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[11px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
                 Total Subscribers
               </span>
-              <div className="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              <div className="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900">
                 {ytSubs.toLocaleString()}
               </div>
-              <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
+              <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1 mt-0.5 font-sans">
                 <Users className="w-3.5 h-3.5" />
                 <span>Audience Reach</span>
               </span>
             </div>
 
             <div>
-              <span className="text-xs uppercase font-bold tracking-wider block" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[11px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
                 Published Content
               </span>
-              <div className="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              <div className="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900">
                 {ytPosts.toLocaleString()}
               </div>
-              <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-xs font-medium text-slate-500 font-sans">
                 Total Videos Active
               </span>
             </div>
           </div>
 
-          {/* Daily Status Banner */}
+          {/* Daily Status Banner - Green or Red */}
           <div
-            className={`rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold border ${
+            className={`rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold border ${
               ytTodayPosts > 0
-                ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
-                : 'bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-300'
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                : 'bg-rose-50 border-rose-300 text-rose-900'
             }`}
           >
             <div className="flex items-center gap-2">
               {ytTodayPosts > 0 ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               ) : (
-                <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
               )}
-              <span>Today: {ytTodayPosts > 0 ? `${ytTodayPosts} Published Today` : 'No Releases Published Yet'}</span>
+              <span>Today: {ytTodayPosts > 0 ? `${ytTodayPosts} Published Today` : 'Pending (No Posts Today)'}</span>
             </div>
-            <div className="flex items-center gap-1 font-mono text-xs">
+            <div className="flex items-center gap-1 font-mono text-[11px] tabular-nums">
               <Eye className="w-3.5 h-3.5 opacity-70" />
               <span>{ytTodayViews.toLocaleString()} views today</span>
             </div>
@@ -132,58 +113,52 @@ export const TopPlatformRow: React.FC<Props> = ({ accounts }) => {
         </div>
 
         {/* INSTAGRAM FLEET */}
-        <div
-          className="rounded-2xl border p-6 transition-all duration-200 flex flex-col justify-between"
-          style={{
-            backgroundColor: 'var(--bg-card)',
-            borderColor: 'var(--border-subtle)',
-            boxShadow: 'var(--card-shadow)'
-          }}
-        >
+        <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between shadow-xs hover:border-emerald-300 transition-colors">
           {/* Header */}
-          <div className="flex items-center justify-between pb-5 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
-            <div className="flex items-center gap-3.5">
-              <div className="p-2.5 rounded-xl bg-pink-500/10 border border-pink-500/20 text-pink-500">
-                <Camera className="w-6 h-6" />
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-600">
+                <Camera className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                <h3 className="text-base font-extrabold text-slate-900">
                   Instagram Fleet
                 </h3>
-                <p className="text-xs sm:text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-xs font-medium text-slate-500">
                   {igAccounts.length} Verified Profiles Monitored
                 </p>
               </div>
             </div>
 
-            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20">
-              Live Fleet
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              LIVE TELEMETRY
             </span>
           </div>
 
           {/* Metric Stats Flow */}
-          <div className="grid grid-cols-2 gap-4 py-5">
+          <div className="grid grid-cols-2 gap-4 py-4 font-mono tabular-nums">
             <div>
-              <span className="text-xs uppercase font-bold tracking-wider block" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[11px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
                 Total Followers
               </span>
-              <div className="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              <div className="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900">
                 {igFollowers.toLocaleString()}
               </div>
-              <span className="text-xs font-medium text-pink-600 dark:text-pink-400 flex items-center gap-1 mt-0.5">
+              <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1 mt-0.5 font-sans">
                 <Users className="w-3.5 h-3.5" />
                 <span>Follower Community</span>
               </span>
             </div>
 
             <div>
-              <span className="text-xs uppercase font-bold tracking-wider block" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[11px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
                 Published Content
               </span>
-              <div className="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              <div className="text-xl sm:text-2xl font-extrabold mt-0.5 text-slate-900">
                 {igPosts.toLocaleString()}
               </div>
-              <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-xs font-medium text-slate-500 font-sans">
                 Total Posts / Reels
               </span>
             </div>
@@ -191,21 +166,21 @@ export const TopPlatformRow: React.FC<Props> = ({ accounts }) => {
 
           {/* Daily Status Banner */}
           <div
-            className={`rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold border ${
+            className={`rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold border ${
               igTodayPosts > 0
-                ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
-                : 'bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-300'
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                : 'bg-rose-50 border-rose-300 text-rose-900'
             }`}
           >
             <div className="flex items-center gap-2">
               {igTodayPosts > 0 ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               ) : (
-                <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
               )}
-              <span>Today: {igTodayPosts > 0 ? `${igTodayPosts} Published Today` : 'No Releases Published Yet'}</span>
+              <span>Today: {igTodayPosts > 0 ? `${igTodayPosts} Published Today` : 'Pending (No Posts Today)'}</span>
             </div>
-            <div className="flex items-center gap-1 font-mono text-xs">
+            <div className="flex items-center gap-1 font-mono text-[11px] tabular-nums">
               <Eye className="w-3.5 h-3.5 opacity-70" />
               <span>{igTodayViews.toLocaleString()} views today</span>
             </div>

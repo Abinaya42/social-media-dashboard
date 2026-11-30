@@ -30,42 +30,26 @@ export const MetricCard: React.FC<Props> = ({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between ${
+      className={`relative overflow-hidden rounded-xl border p-3.5 transition-all duration-150 flex flex-col justify-between ${
         accent
-          ? 'shadow-sm'
-          : ''
+          ? 'bg-emerald-50/30 border-emerald-300 shadow-xs'
+          : 'bg-white border-slate-200 shadow-xs hover:border-slate-300'
       }`}
-      style={{
-        backgroundColor: 'var(--bg-card)',
-        borderColor: accent ? 'var(--accent-border)' : 'var(--border-subtle)',
-        boxShadow: 'var(--card-shadow)'
-      }}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className="text-xs font-bold uppercase tracking-wider block truncate"
-          style={{ color: 'var(--text-muted)' }}
-        >
+      <div className="flex items-center justify-between gap-1.5">
+        <span className="text-[10px] font-extrabold uppercase tracking-wider block truncate text-slate-500 font-sans">
           {title}
         </span>
-        <div
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
-          style={{
-            backgroundColor: 'var(--accent-soft)',
-            borderColor: 'var(--accent-border)',
-            color: 'var(--accent-primary)'
-          }}
-        >
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700">
           {icon}
         </div>
       </div>
 
-      <div className="mt-3 flex items-baseline justify-between gap-2">
+      <div className="mt-2 flex items-baseline justify-between gap-1.5">
         <div
-          className={`text-xl sm:text-2xl font-extrabold tracking-tight ${
-            isUnavailable ? 'text-sm font-normal italic opacity-60' : ''
+          className={`text-lg sm:text-xl font-extrabold tracking-tight font-mono tabular-nums text-slate-900 ${
+            isUnavailable ? 'text-xs font-normal italic opacity-50 font-sans' : ''
           }`}
-          style={{ color: 'var(--text-primary)' }}
         >
           {displayValue}
         </div>
@@ -74,7 +58,7 @@ export const MetricCard: React.FC<Props> = ({
       </div>
 
       {subtitle && (
-        <p className="mt-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-1 text-[10px] font-medium text-slate-400 font-sans truncate">
           {subtitle}
         </p>
       )}

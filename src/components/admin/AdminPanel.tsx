@@ -420,8 +420,7 @@ export const AdminPanel: React.FC<Props> = ({
                               setEditingAccount(acc);
                               setIsAccountModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-                            style={{ color: 'var(--accent-primary)' }}
+                            className="p-1.5 rounded-md bg-emerald-50 border border-emerald-300 text-emerald-700 hover:bg-emerald-100 transition-colors"
                             title="Edit Account and Targets"
                           >
                             <Edit2 className="w-4 h-4" />
@@ -432,7 +431,7 @@ export const AdminPanel: React.FC<Props> = ({
                                 onDeleteAccount(acc.id);
                               }
                             }}
-                            className="p-1.5 rounded-lg hover:bg-rose-500/10 text-rose-500 transition-colors"
+                            className="p-1.5 rounded-md bg-rose-50 border border-rose-300 text-rose-700 hover:bg-rose-100 transition-colors"
                             title="Delete Account"
                           >
                             <Trash2 className="w-4 h-4" />

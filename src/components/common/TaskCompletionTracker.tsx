@@ -23,100 +23,75 @@ export const TaskCompletionTracker: React.FC<Props> = ({
   const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   return (
-    <div
-      className="rounded-2xl border p-5 sm:p-6 transition-all duration-200"
-      style={{
-        backgroundColor: 'var(--bg-card)',
-        borderColor: 'var(--border-subtle)',
-        boxShadow: 'var(--card-shadow)'
-      }}
-    >
+    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div>
-          <div className="flex items-center gap-2.5">
-            <div
-              className="flex h-7 w-7 items-center justify-center rounded-lg"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent-primary)'
-              }}
-            >
-              <CalendarCheck2 className="w-4 h-4" />
+          <div className="flex items-center gap-2">
+            <div className="flex h-6 w-6 items-center justify-center rounded bg-emerald-50 text-emerald-700 border border-emerald-300">
+              <CalendarCheck2 className="w-3.5 h-3.5" />
             </div>
-            <h3 className="text-base font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              Daily Publishing & Target Milestone Tracker
+            <h3 className="text-sm font-extrabold tracking-tight text-slate-900">
+              Daily Publishing Cadence & Target Milestones
             </h3>
             <span
-              className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border ${
+              className={`px-2 py-0.5 rounded text-[11px] font-extrabold uppercase tracking-wider border font-mono tabular-nums ${
                 percentage === 100
-                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                   : overdue > 0
-                  ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
-                  : 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/20'
+                  ? 'bg-rose-50 text-rose-800 border-rose-300'
+                  : 'bg-slate-100 text-slate-700 border-slate-300'
               }`}
             >
               {percentage}% Complete
             </span>
           </div>
-          <p className="text-xs sm:text-sm font-medium mt-1" style={{ color: 'var(--text-muted)' }}>
-            Real-time daily publishing cadence and target milestone progress across social operations
+          <p className="text-xs font-medium text-slate-500 mt-0.5">
+            Real-time daily publishing tracking and milestone status across accounts.
           </p>
         </div>
 
         {isAdmin && onAddTask && (
           <button
             onClick={onAddTask}
-            className="btn-primary text-xs"
+            className="btn-green text-xs"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Create Task</span>
           </button>
         )}
       </div>
 
       {/* Progress Bar */}
-      <div className="space-y-3">
-        <div
-          className="h-2.5 w-full overflow-hidden rounded-full border"
-          style={{
-            backgroundColor: 'var(--bg-muted)',
-            borderColor: 'var(--border-subtle)'
-          }}
-        >
+      <div className="space-y-2">
+        <div className="h-2 w-full overflow-hidden rounded-full border border-slate-200 bg-slate-100">
           <div
-            className="h-full transition-all duration-500 rounded-full"
-            style={{
-              width: `${percentage}%`,
-              background: 'linear-gradient(90deg, #10B981, #34D399)'
-            }}
+            className="h-full transition-all duration-300 rounded-full bg-emerald-600"
+            style={{ width: `${percentage}%` }}
           />
         </div>
 
-        {/* Status Counts */}
-        <div className="flex flex-wrap items-center justify-between text-xs sm:text-sm font-semibold gap-3">
-          <div className="flex items-center gap-5">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span style={{ color: 'var(--text-muted)' }}>Completed:</span>
-              <strong style={{ color: 'var(--text-primary)' }}>{completed}</strong>
+        {/* Status Counts - Tabular Numbers */}
+        <div className="flex flex-wrap items-center justify-between text-xs font-semibold gap-3 text-slate-600 font-mono tabular-nums">
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1.5 font-sans">
+              <span className="w-2 h-2 rounded-full bg-emerald-600" />
+              <span>Completed: <strong className="text-slate-900 font-mono">{completed}</strong></span>
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-              <span style={{ color: 'var(--text-muted)' }}>Pending:</span>
-              <strong style={{ color: 'var(--text-primary)' }}>{pending}</strong>
+            <span className="flex items-center gap-1.5 font-sans">
+              <span className="w-2 h-2 rounded-full bg-amber-500" />
+              <span>Pending: <strong className="text-slate-900 font-mono">{pending}</strong></span>
             </span>
             {overdue > 0 && (
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                <span style={{ color: 'var(--text-muted)' }}>Overdue:</span>
-                <strong className="text-rose-600 dark:text-rose-400">{overdue}</strong>
+              <span className="flex items-center gap-1.5 text-rose-600 font-sans">
+                <span className="w-2 h-2 rounded-full bg-rose-600" />
+                <span>Overdue: <strong className="text-rose-700 font-mono">{overdue}</strong></span>
               </span>
             )}
           </div>
 
-          <div style={{ color: 'var(--text-muted)' }}>
-            Total Milestones: <strong style={{ color: 'var(--text-primary)' }}>{total}</strong>
+          <div className="text-slate-500 font-sans text-[11px]">
+            Total Monitored Tasks: <strong className="text-slate-900 font-mono">{total}</strong>
           </div>
         </div>
       </div>

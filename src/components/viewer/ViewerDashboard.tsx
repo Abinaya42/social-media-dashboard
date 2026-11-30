@@ -19,8 +19,10 @@ import {
   RotateCw,
   Layers,
   LayoutGrid,
-  Radio,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Play,
+  Square,
+  Clock
 } from 'lucide-react';
 
 interface Props {
@@ -34,6 +36,8 @@ interface Props {
   onRefresh: () => void;
   isRefreshing: boolean;
   lastUpdated: string;
+  isAutoSyncActive?: boolean;
+  onToggleAutoSync?: () => void;
 }
 
 export const ViewerDashboard: React.FC<Props> = ({
@@ -46,7 +50,9 @@ export const ViewerDashboard: React.FC<Props> = ({
   onSelectAccount,
   onRefresh,
   isRefreshing,
-  lastUpdated
+  lastUpdated,
+  isAutoSyncActive = true,
+  onToggleAutoSync
 }) => {
   // Filter States
   const [selectedPlatform, setSelectedPlatform] = useState<string>('ALL');
@@ -60,9 +66,6 @@ export const ViewerDashboard: React.FC<Props> = ({
 
   // Time window switcher (Month / Quarter / Year)
   const [timeWindow, setTimeWindow] = useState<'MONTH' | 'QUARTER' | 'YEAR'>('MONTH');
-
-  // Display Mode: Stream vs Grid
-  const [displayMode, setDisplayMode] = useState<'STREAM' | 'GRID'>('STREAM');
 
   // Apply filters
   let filteredAccounts = accounts.filter((acc) => {
@@ -135,102 +138,103 @@ export const ViewerDashboard: React.FC<Props> = ({
   const { box1, box2 } = calculateAggregateHealth(filteredAccounts);
 
   return (
-    <div className="space-y-8 max-w-full">
+    <div className="space-y-6 max-w-full">
       {/* 1. DAILY INSPIRATION MOTIVATIONAL QUOTE CARD */}
       <DailyInspirationCard />
 
       {/* 2. PRIMARY SOCIAL FLEETS (YT & IG) OVERVIEW */}
       <TopPlatformRow accounts={accounts} />
 
-      {/* 3. EXECUTIVE HEADER & TELEMETRY CONTROL BAR */}
-      <div
-        className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b"
-        style={{ borderColor: 'var(--border-subtle)' }}
-      >
+      {/* 3. EXECUTIVE HEADER & REAL-TIME CONTROL BAR */}
+      <div className="bg-[#FFFFFF] border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span
-              className="text-xs font-bold uppercase tracking-wider"
-              style={{ color: 'var(--accent-primary)' }}
-            >
-              Enterprise Social Intelligence &bull; Live Telemetry
+            <span className="pulse-dot-green" />
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Social Synce &bull; Live Telemetry Feed
             </span>
           </div>
-          <h1
-            className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            Social Intelligence Fleet
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-slate-900">
+            Social Intelligence Fleet Grid
           </h1>
-          <p className="text-sm font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
-            Real-time cross-platform growth analytics, automated publishing verification, and enterprise health benchmarks
+          <p className="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
+            Real-time cross-platform growth monitoring and automated publishing verification.
           </p>
         </div>
 
+        {/* Action Controls: Green & Red Buttons + Timestamp */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Time Window Switcher: MONTH / QUARTER / YEAR */}
-          <div
-            className="flex items-center rounded-xl border p-1"
-            style={{
-              backgroundColor: 'var(--bg-secondary)',
-              borderColor: 'var(--border-subtle)'
-            }}
-          >
+          <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-1">
             {(['MONTH', 'QUARTER', 'YEAR'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTimeWindow(t)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold tracking-wider uppercase transition-all ${
+                className={`px-3 py-1 rounded-md text-xs font-bold tracking-wider uppercase transition-all ${
                   timeWindow === t
-                    ? 'shadow-sm'
-                    : 'hover:text-[var(--text-primary)]'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
-                style={{
-                  backgroundColor: timeWindow === t ? 'var(--btn-primary-bg)' : 'transparent',
-                  color: timeWindow === t ? 'var(--btn-primary-text)' : 'var(--text-secondary)'
-                }}
               >
                 {t}
               </button>
             ))}
           </div>
 
-          {/* Sync / Refresh Button & Timestamp */}
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-medium hidden sm:inline" style={{ color: 'var(--text-muted)' }}>
-              {lastUpdated}
-            </span>
+          {/* Auto-Sync Toggle: Red when running (click to pause), Green when paused (click to start) */}
+          {onToggleAutoSync && (
             <button
-              onClick={onRefresh}
-              disabled={isRefreshing}
-              className="btn-secondary text-xs sm:text-sm font-bold"
+              onClick={onToggleAutoSync}
+              className={`text-xs font-bold ${isAutoSyncActive ? 'btn-outline-red' : 'btn-outline-green'}`}
+              title={isAutoSyncActive ? 'Pause Auto-Sync' : 'Resume Auto-Sync'}
             >
-              <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} style={{ color: 'var(--accent-primary)' }} />
-              <span>{isRefreshing ? 'Syncing...' : 'Sync Telemetry'}</span>
+              {isAutoSyncActive ? (
+                <>
+                  <Square className="w-3.5 h-3.5 fill-rose-600 text-rose-600" />
+                  <span>Pause Sync</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600" />
+                  <span>Resume Sync</span>
+                </>
+              )}
             </button>
+          )}
+
+          {/* Green Sync Telemetry Button */}
+          <button
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            className="btn-green text-xs font-bold"
+          >
+            <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{isRefreshing ? 'Syncing...' : 'Sync Telemetry'}</span>
+          </button>
+
+          {/* Exact Synced Timestamp Badge */}
+          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-mono tabular-nums text-slate-600">
+            <Clock className="w-3.5 h-3.5 text-slate-400" />
+            <span>{lastUpdated}</span>
           </div>
         </div>
       </div>
 
-      {/* 4. COMPANY-WIDE BOX 1 & BOX 2 HEALTH BENCHMARKS */}
+      {/* 4. COMPANY-WIDE HEALTH BENCHMARKS */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <h3
-              className="text-sm font-bold uppercase tracking-wider"
-              style={{ color: 'var(--text-secondary)' }}
-            >
+            <span className="w-2 h-2 rounded-full bg-emerald-600" />
+            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700">
               Enterprise Health Governance &bull; Box 1 & Box 2 Benchmark
             </h3>
           </div>
-          <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-[11px] font-semibold text-slate-500 hidden sm:inline">
             Rule Enforced: Box 2 cannot be Green if Box 1 is Red
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <HealthStatusBox
             boxNumber={1}
             title="Lifetime Organization Health"
@@ -248,7 +252,7 @@ export const ViewerDashboard: React.FC<Props> = ({
       </div>
 
       {/* 5. SUMMARY KPI METRIC TILES */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         <MetricCard
           title="Monitored"
           value={totalAccounts}
@@ -259,13 +263,13 @@ export const ViewerDashboard: React.FC<Props> = ({
           title="YouTube"
           value={youtubeCount}
           subtitle="Channels"
-          icon={<PlaySquare className="w-4 h-4 text-red-500" />}
+          icon={<PlaySquare className="w-4 h-4 text-rose-600" />}
         />
         <MetricCard
           title="Instagram"
           value={instagramCount}
           subtitle="Profiles"
-          icon={<Camera className="w-4 h-4 text-pink-500" />}
+          icon={<Camera className="w-4 h-4 text-emerald-600" />}
         />
         <MetricCard
           title="Total Reach"
@@ -304,45 +308,27 @@ export const ViewerDashboard: React.FC<Props> = ({
       {/* 6. TASK & TARGET COMPLETION TRACKER */}
       <TaskCompletionTracker tasks={tasks} />
 
-      {/* 7. FILTER & SEARCH TOOLBAR (Streamlined, zero box bloat) */}
-      <div
-        className="rounded-2xl border p-5 transition-all duration-200 space-y-4"
-        style={{
-          backgroundColor: 'var(--bg-secondary)',
-          borderColor: 'var(--border-subtle)'
-        }}
-      >
+      {/* 7. FILTER & SEARCH TOOLBAR (Structured, Clean 1px border) */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3.5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-            <span className="text-sm font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+            <SlidersHorizontal className="w-4 h-4 text-emerald-600" />
+            <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-800">
               Filter & Search Fleet Properties
             </span>
-            <span
-              className="text-xs font-semibold px-2.5 py-0.5 rounded-full border"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-muted)'
-              }}
-            >
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-600">
               {filteredAccounts.length} of {accounts.length} showing
             </span>
           </div>
 
-          <div className="relative min-w-[280px] flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-zinc-400" />
+          <div className="relative min-w-[260px] flex-1 max-w-md">
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by account name, channel ID, owner..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl text-sm transition-all focus:outline-none border"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)'
-              }}
+              className="w-full pl-9 pr-3 py-1.5 rounded-lg text-xs sm:text-sm border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-emerald-600 transition-colors"
             />
           </div>
         </div>
@@ -351,18 +337,13 @@ export const ViewerDashboard: React.FC<Props> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {/* SORT BY */}
           <div>
-            <label className="block text-xs uppercase font-bold tracking-wider mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+            <label className="block text-[11px] uppercase font-bold tracking-wider mb-1 text-slate-600">
               Sort Order
             </label>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="w-full rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all focus:outline-none"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)'
-              }}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
             >
               <option value="DEFAULT">Default Order</option>
               <option value="TODAY_POSTS">Most Posts Today</option>
@@ -374,18 +355,13 @@ export const ViewerDashboard: React.FC<Props> = ({
 
           {/* PLATFORM */}
           <div>
-            <label className="block text-xs uppercase font-bold tracking-wider mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+            <label className="block text-[11px] uppercase font-bold tracking-wider mb-1 text-slate-600">
               Platform
             </label>
             <select
               value={selectedPlatform}
               onChange={(e) => setSelectedPlatform(e.target.value)}
-              className="w-full rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all focus:outline-none"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)'
-              }}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
             >
               <option value="ALL">All Platforms ({accounts.length})</option>
               {platforms.map((p) => (
@@ -398,18 +374,13 @@ export const ViewerDashboard: React.FC<Props> = ({
 
           {/* CATEGORY */}
           <div>
-            <label className="block text-xs uppercase font-bold tracking-wider mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+            <label className="block text-[11px] uppercase font-bold tracking-wider mb-1 text-slate-600">
               Category
             </label>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all focus:outline-none"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)'
-              }}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
             >
               <option value="ALL">All Categories</option>
               {categories.map((c) => (
@@ -422,18 +393,13 @@ export const ViewerDashboard: React.FC<Props> = ({
 
           {/* SUBDIVISION */}
           <div>
-            <label className="block text-xs uppercase font-bold tracking-wider mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+            <label className="block text-[11px] uppercase font-bold tracking-wider mb-1 text-slate-600">
               Subdivision
             </label>
             <select
               value={selectedSubdivision}
               onChange={(e) => setSelectedSubdivision(e.target.value)}
-              className="w-full rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all focus:outline-none"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)'
-              }}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
             >
               <option value="ALL">All Subdivisions</option>
               {subdivisions.map((s) => (
@@ -446,18 +412,13 @@ export const ViewerDashboard: React.FC<Props> = ({
 
           {/* DEPARTMENT */}
           <div>
-            <label className="block text-xs uppercase font-bold tracking-wider mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-              Department / Team
+            <label className="block text-[11px] uppercase font-bold tracking-wider mb-1 text-slate-600">
+              Department
             </label>
             <select
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
-              className="w-full rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all focus:outline-none"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)'
-              }}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
             >
               <option value="ALL">All Departments</option>
               {departments.map((d) => (
@@ -470,127 +431,38 @@ export const ViewerDashboard: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 8. ACCOUNT FLEET PRESENTATION (Interactive Live Stream & Grid Options) */}
+      {/* 8. PURE CARD GRID LAYOUT (Stream & Marquee Fully Removed) */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3
-              className="text-base sm:text-lg font-bold uppercase tracking-wider flex items-center gap-2.5"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              <span>Account Properties Live Stream</span>
-              <span
-                className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border"
-                style={{
-                  backgroundColor: 'var(--accent-soft)',
-                  borderColor: 'var(--accent-border)',
-                  color: 'var(--accent-primary)'
-                }}
-              >
-                Telemetry Feed
-              </span>
+          <div className="flex items-center gap-2.5">
+            <LayoutGrid className="w-4 h-4 text-emerald-600" />
+            <h3 className="text-base sm:text-lg font-bold uppercase tracking-wider text-slate-900">
+              Account Fleet Cards Grid
             </h3>
-            <p className="text-xs sm:text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
-              Hover any card to pause stream and view full analytics, or switch to grid view for a stationary layout.
-            </p>
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300">
+              {filteredAccounts.length} Active Cards
+            </span>
           </div>
 
-          {/* Mode Switcher: Stream vs Grid */}
-          <div
-            className="flex items-center rounded-xl border p-1"
-            style={{
-              backgroundColor: 'var(--bg-secondary)',
-              borderColor: 'var(--border-subtle)'
-            }}
-          >
-            <button
-              onClick={() => setDisplayMode('STREAM')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
-                displayMode === 'STREAM' ? 'shadow-sm' : 'hover:opacity-80'
-              }`}
-              style={{
-                backgroundColor: displayMode === 'STREAM' ? 'var(--btn-primary-bg)' : 'transparent',
-                color: displayMode === 'STREAM' ? 'var(--btn-primary-text)' : 'var(--text-secondary)'
-              }}
-            >
-              <Radio className="w-3.5 h-3.5" />
-              <span>Motion Stream</span>
-            </button>
-            <button
-              onClick={() => setDisplayMode('GRID')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
-                displayMode === 'GRID' ? 'shadow-sm' : 'hover:opacity-80'
-              }`}
-              style={{
-                backgroundColor: displayMode === 'GRID' ? 'var(--btn-primary-bg)' : 'transparent',
-                color: displayMode === 'GRID' ? 'var(--btn-primary-text)' : 'var(--text-secondary)'
-              }}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Full Grid</span>
-            </button>
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <span className="pulse-dot-green" />
+            <span>Real-time status indicators live</span>
           </div>
         </div>
 
         {filteredAccounts.length === 0 ? (
-          <div
-            className="rounded-2xl border border-dashed p-12 text-center text-sm font-medium"
-            style={{
-              backgroundColor: 'var(--bg-secondary)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-muted)'
-            }}
-          >
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-12 text-center text-sm font-medium text-slate-500">
             No accounts match the selected filters.
           </div>
-        ) : displayMode === 'STREAM' ? (
-          <div className="space-y-6 overflow-hidden py-3">
-            {/* ROW 1 STREAM: Moves RIGHT TO LEFT */}
-            <div className="overflow-hidden py-2">
-              <div className="animate-marquee-left gap-6">
-                {[
-                  ...filteredAccounts.slice(0, Math.ceil(filteredAccounts.length / 2)),
-                  ...filteredAccounts.slice(0, Math.ceil(filteredAccounts.length / 2)),
-                  ...filteredAccounts.slice(0, Math.ceil(filteredAccounts.length / 2))
-                ].map((account, idx) => (
-                  <div key={`stream-1-${account.id}-${idx}`} className="w-[380px] sm:w-[430px] shrink-0">
-                    <CeoSketchAccountBox
-                      account={account}
-                      onSelectAccount={onSelectAccount}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ROW 2 STREAM: Moves LEFT TO RIGHT (ALTERNATE DIRECTION) */}
-            <div className="overflow-hidden py-2">
-              <div className="animate-marquee-right gap-6">
-                {[
-                  ...filteredAccounts.slice(Math.ceil(filteredAccounts.length / 2)),
-                  ...filteredAccounts.slice(Math.ceil(filteredAccounts.length / 2)),
-                  ...filteredAccounts.slice(Math.ceil(filteredAccounts.length / 2))
-                ].map((account, idx) => (
-                  <div key={`stream-2-${account.id}-${idx}`} className="w-[380px] sm:w-[430px] shrink-0">
-                    <CeoSketchAccountBox
-                      account={account}
-                      onSelectAccount={onSelectAccount}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
         ) : (
-          /* GRID VIEW */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
+          /* Pure Grid: Responsive 1, 2, or 3 columns */
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredAccounts.map((account) => (
-              <div key={`grid-${account.id}`} className="w-full">
-                <CeoSketchAccountBox
-                  account={account}
-                  onSelectAccount={onSelectAccount}
-                />
-              </div>
+              <CeoSketchAccountBox
+                key={`grid-account-${account.id}`}
+                account={account}
+                onSelectAccount={onSelectAccount}
+              />
             ))}
           </div>
         )}

@@ -10,7 +10,7 @@ import {
   Share2,
   AlertTriangle,
   HelpCircle,
-  UserCheck
+  Clock
 } from 'lucide-react';
 
 interface Props {
@@ -66,152 +66,108 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
 
   const getPlatformIcon = () => {
     if (isYouTube) {
-      return <PlaySquare className="w-5 h-5 text-red-500" />;
+      return <PlaySquare className="w-5 h-5 text-rose-600" />;
     }
     if (account.platformName.toLowerCase().includes('instagram')) {
-      return <Camera className="w-5 h-5 text-pink-500" />;
+      return <Camera className="w-5 h-5 text-emerald-600" />;
     }
-    return <Share2 className="w-5 h-5 text-emerald-500" />;
+    return <Share2 className="w-5 h-5 text-emerald-600" />;
   };
 
   return (
     <div
       onClick={() => onSelectAccount(account)}
-      className="group relative cursor-pointer rounded-2xl border transition-all duration-250 flex flex-row h-[320px] w-full overflow-visible shadow-sm hover:shadow-lg"
-      style={{
-        backgroundColor: 'var(--bg-card)',
-        borderColor: 'var(--border-subtle)'
-      }}
+      className="group relative cursor-pointer rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:shadow-md transition-all duration-150 flex flex-row h-[320px] w-full overflow-hidden"
     >
-      {/* LEFT / MAIN SECTION OF THE ACCOUNT PROPERTY CARD */}
-      <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between h-full min-w-0">
-        {/* Account Header */}
+      {/* LEFT / MAIN BODY OF CARD */}
+      <div className="flex-1 p-4 flex flex-col justify-between h-full min-w-0 bg-white">
+        {/* Account Header with Live Indicators */}
         <div>
+          {/* Top Live Bar */}
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 text-[10px] font-bold">
+            <div className="flex items-center gap-1.5 text-emerald-700">
+              <span className="pulse-dot-green" />
+              <span className="uppercase tracking-wider">LIVE TELEMETRY</span>
+            </div>
+            <div className="flex items-center gap-1 text-slate-400 font-mono tabular-nums">
+              <Clock className="w-3 h-3" />
+              <span>Synced Live</span>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-xs"
-                style={{
-                  backgroundColor: 'var(--bg-secondary)',
-                  borderColor: 'var(--border-subtle)'
-                }}
-              >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50">
                 {getPlatformIcon()}
               </div>
               <div className="min-w-0">
-                <span
-                  className="text-xs font-bold uppercase tracking-wider block truncate"
-                  style={{ color: 'var(--accent-primary)' }}
-                >
+                <span className="text-[10px] font-bold uppercase tracking-wider block truncate text-emerald-700">
                   {account.platformName} &bull; {account.categoryName}
                 </span>
-                <h3
-                  className="text-base sm:text-lg font-bold tracking-tight truncate group-hover:text-[var(--accent-primary)] transition-colors"
-                  style={{ color: 'var(--text-primary)' }}
-                >
+                <h3 className="text-sm sm:text-base font-extrabold tracking-tight truncate text-slate-900 group-hover:text-emerald-700 transition-colors">
                   {account.accountName}
                 </h3>
               </div>
             </div>
 
             {/* In-Charge Person & External Link */}
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="text-right">
-                <span className="block text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                  In-Charge
-                </span>
-                <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold border"
-                  style={{
-                    backgroundColor: 'var(--accent-soft)',
-                    borderColor: 'var(--accent-border)',
-                    color: 'var(--accent-primary)'
-                  }}
-                >
-                  <UserCheck className="w-3 h-3" />
-                  <span className="truncate max-w-[80px]">{account.inChargePerson || 'Unassigned'}</span>
-                </span>
-              </div>
-
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={handleExternalClick}
                 title="Open official channel in new tab"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border transition-all"
-                style={{
-                  backgroundColor: 'var(--bg-secondary)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-secondary)'
-                }}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition-colors"
               >
-                <ExternalLink className="h-4 w-4" />
+                <ExternalLink className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
         </div>
 
         {/* BOX 1: PLATFORM-SPECIFIC LIFETIME METRICS */}
-        <div
-          className="rounded-xl border p-2.5 sm:p-3 relative transition-all"
-          style={{
-            backgroundColor: 'var(--bg-secondary)',
-            borderColor: 'var(--border-subtle)'
-          }}
-        >
-          <div className="flex items-center justify-between gap-1.5 mb-1.5">
+        <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 relative transition-all">
+          <div className="flex items-center justify-between gap-1.5 mb-1">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span
-                className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider shrink-0"
-                style={{
-                  backgroundColor: 'var(--btn-primary-bg)',
-                  color: 'var(--btn-primary-text)'
-                }}
-              >
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white shrink-0">
                 Box 1
               </span>
-              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider truncate" style={{ color: 'var(--text-secondary)' }}>
-                {isYouTube ? 'Lifetime' : 'Lifetime'}
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-700 truncate">
+                Lifetime Metrics
               </span>
             </div>
 
-            {/* STATUS BADGE */}
+            {/* STATUS BADGE: Green or Red */}
             <div
               className="relative shrink-0"
               onMouseEnter={() => setHoveredBadge('BOX1')}
               onMouseLeave={() => setHoveredBadge(null)}
             >
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wide border flex items-center gap-1 cursor-help transition-all whitespace-nowrap ${
+                className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wide border flex items-center gap-1 cursor-help whitespace-nowrap ${
                   isBox1Green
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                     : isBox1Red
-                    ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
-                    : 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/20'
+                    ? 'bg-rose-50 text-rose-800 border-rose-300'
+                    : 'bg-slate-100 text-slate-600 border-slate-300'
                 }`}
               >
-                {isBox1Red && <AlertTriangle className="w-3 h-3 text-rose-500" />}
-                {isBox1Green && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
-                {isBox1Grey && <HelpCircle className="w-3 h-3 text-zinc-400" />}
+                {isBox1Red && <AlertTriangle className="w-3 h-3 text-rose-600" />}
+                {isBox1Green && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+                {isBox1Grey && <HelpCircle className="w-3 h-3 text-slate-400" />}
                 <span>{box1.label}</span>
               </span>
 
               {/* TOOLTIP */}
               {hoveredBadge === 'BOX1' && (
-                <div
-                  className={`absolute right-0 bottom-full mb-3 z-[150] w-72 rounded-xl p-3.5 shadow-xl text-xs text-left animate-in fade-in duration-150 border ${
-                    isBox1Red
-                      ? 'bg-rose-950 text-rose-100 border-rose-500'
-                      : 'bg-[#162025] text-zinc-100 border-zinc-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 font-bold uppercase text-xs mb-1.5 pb-1 border-b border-white/10">
-                    {isBox1Red ? <AlertTriangle className="w-4 h-4 text-rose-400" /> : <HelpCircle className="w-4 h-4 text-zinc-400" />}
-                    <span>{isBox1Red ? 'Why Box 1 is RED:' : 'Box 1 Health Status:'}</span>
+                <div className="absolute right-0 bottom-full mb-2 z-50 w-64 rounded-lg bg-slate-900 text-white p-3 shadow-xl text-xs text-left animate-in fade-in duration-100 border border-slate-700">
+                  <div className="flex items-center gap-1.5 font-bold uppercase text-[11px] mb-1 pb-1 border-b border-slate-700 text-emerald-400">
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    <span>Box 1 Health Status</span>
                   </div>
-                  <p className="font-medium text-xs leading-relaxed opacity-95">
+                  <p className="font-medium text-xs leading-relaxed text-slate-200">
                     {box1.reason}
                   </p>
                   {box1.target && (
-                    <div className="mt-2 pt-2 border-t border-white/10 text-xs flex justify-between font-semibold">
+                    <div className="mt-2 pt-1.5 border-t border-slate-700 text-[11px] flex justify-between font-mono tabular-nums">
                       <span>Current: <strong>{box1.actual?.toLocaleString() ?? 'N/A'}</strong></span>
                       <span>Target: <strong className="text-emerald-400">{box1.target?.toLocaleString() ?? 'N/A'}</strong></span>
                     </div>
@@ -221,40 +177,40 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
             </div>
           </div>
 
-          {/* Current Lifetime Data */}
-          <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-            <div className="border-r pr-2" style={{ borderColor: 'var(--border-subtle)' }}>
-              <span className="text-[10px] uppercase font-bold block truncate" style={{ color: 'var(--text-muted)' }}>
+          {/* Current Lifetime Data - Clean Tabular Numbers */}
+          <div className="grid grid-cols-3 gap-1.5 pt-1 text-center font-mono tabular-nums">
+            <div className="border-r border-slate-200 pr-1">
+              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
                 {isYouTube ? 'Subscribers' : 'Followers'}
               </span>
-              <span className="text-base sm:text-lg font-extrabold block leading-tight mt-0.5" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-sm sm:text-base font-extrabold block leading-tight text-slate-900 mt-0.5">
                 {account.lifetimeSubscribers !== null ? account.lifetimeSubscribers.toLocaleString() : 'No data'}
               </span>
-              <span className="text-[10px] block truncate font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
                 {account.targets.minSubscribers ? `Tgt: ${account.targets.minSubscribers.toLocaleString()}` : 'Tgt: Unset'}
               </span>
             </div>
 
-            <div className="border-r px-2" style={{ borderColor: 'var(--border-subtle)' }}>
-              <span className="text-[10px] uppercase font-bold block truncate" style={{ color: 'var(--text-muted)' }}>
-                {isYouTube ? 'Content' : 'Posts/Reels'}
+            <div className="border-r border-slate-200 px-1">
+              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
+                {isYouTube ? 'Content' : 'Posts'}
               </span>
-              <span className="text-base sm:text-lg font-extrabold block leading-tight mt-0.5" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-sm sm:text-base font-extrabold block leading-tight text-slate-900 mt-0.5">
                 {account.lifetimePosts !== null ? account.lifetimePosts : '0'}
               </span>
-              <span className="text-[10px] block truncate font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                Total Active
+              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
+                Active Fleet
               </span>
             </div>
 
-            <div className="pl-2">
-              <span className="text-[10px] uppercase font-bold block truncate" style={{ color: 'var(--text-muted)' }}>
+            <div className="pl-1">
+              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
                 Total Views
               </span>
-              <span className="text-base sm:text-lg font-extrabold block leading-tight mt-0.5" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-sm sm:text-base font-extrabold block leading-tight text-slate-900 mt-0.5">
                 {account.lifetimeViews !== null ? account.lifetimeViews.toLocaleString() : '0'}
               </span>
-              <span className="text-[10px] block truncate font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
                 {account.targets.minLifetimeViews ? `Tgt: ${account.targets.minLifetimeViews.toLocaleString()}` : 'Tgt: Unset'}
               </span>
             </div>
@@ -262,69 +218,51 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
         </div>
 
         {/* BOX 2: DAY UPDATES ONLY */}
-        <div
-          className="rounded-xl border p-2.5 sm:p-3 relative transition-all"
-          style={{
-            backgroundColor: 'var(--bg-secondary)',
-            borderColor: 'var(--border-subtle)'
-          }}
-        >
-          <div className="flex items-center justify-between gap-1.5 mb-1.5">
+        <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 relative transition-all">
+          <div className="flex items-center justify-between gap-1.5 mb-1">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span
-                className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider shrink-0"
-                style={{
-                  backgroundColor: 'var(--bg-muted)',
-                  color: 'var(--text-secondary)'
-                }}
-              >
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-slate-700 text-white shrink-0">
                 Box 2
               </span>
-              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider truncate" style={{ color: 'var(--text-secondary)' }}>
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-700 truncate">
                 Today's Activity
               </span>
             </div>
 
-            {/* STATUS BADGE */}
+            {/* STATUS BADGE: Green or Red */}
             <div
               className="relative shrink-0"
               onMouseEnter={() => setHoveredBadge('BOX2')}
               onMouseLeave={() => setHoveredBadge(null)}
             >
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wide border flex items-center gap-1 cursor-help transition-all whitespace-nowrap ${
+                className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wide border flex items-center gap-1 cursor-help whitespace-nowrap ${
                   isBox2Green
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                     : isBox2Red
-                    ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
-                    : 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/20'
+                    ? 'bg-rose-50 text-rose-800 border-rose-300'
+                    : 'bg-slate-100 text-slate-600 border-slate-300'
                 }`}
               >
-                {isBox2Red && <AlertTriangle className="w-3 h-3 text-rose-500" />}
-                {isBox2Green && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
-                {isBox2Grey && <HelpCircle className="w-3 h-3 text-zinc-400" />}
+                {isBox2Red && <AlertTriangle className="w-3 h-3 text-rose-600" />}
+                {isBox2Green && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+                {isBox2Grey && <HelpCircle className="w-3 h-3 text-slate-400" />}
                 <span>{box2.label}</span>
               </span>
 
               {/* TOOLTIP */}
               {hoveredBadge === 'BOX2' && (
-                <div
-                  className={`absolute right-0 bottom-full mb-3 z-[150] w-72 rounded-xl p-3.5 shadow-xl text-xs text-left animate-in fade-in duration-150 border ${
-                    isBox2Red
-                      ? 'bg-rose-950 text-rose-100 border-rose-500'
-                      : 'bg-[#162025] text-zinc-100 border-zinc-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 font-bold uppercase text-xs mb-1.5 pb-1 border-b border-white/10">
-                    {isBox2Red ? <AlertTriangle className="w-4 h-4 text-rose-400" /> : <HelpCircle className="w-4 h-4 text-zinc-400" />}
-                    <span>{isBox2Red ? 'Why Box 2 is RED:' : 'Box 2 Activity Status:'}</span>
+                <div className="absolute right-0 bottom-full mb-2 z-50 w-64 rounded-lg bg-slate-900 text-white p-3 shadow-xl text-xs text-left animate-in fade-in duration-100 border border-slate-700">
+                  <div className="flex items-center gap-1.5 font-bold uppercase text-[11px] mb-1 pb-1 border-b border-slate-700 text-emerald-400">
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    <span>Box 2 Activity Status</span>
                   </div>
-                  <p className="font-medium text-xs leading-relaxed opacity-95">
+                  <p className="font-medium text-xs leading-relaxed text-slate-200">
                     {box2.reason}
                   </p>
                   {isBox1Red && (
-                    <div className="mt-2 text-xs font-bold text-rose-200 bg-rose-900/60 p-2 rounded-lg border border-rose-500/40">
-                      * Mandatory Rule: Box 2 locked to RED because Box 1 (Lifetime Health) failed targets.
+                    <div className="mt-2 text-[11px] font-bold text-rose-300 bg-rose-950 p-1.5 rounded border border-rose-700">
+                      * Rule Enforced: Box 2 locked to RED because Box 1 (Lifetime) targets failed.
                     </div>
                   )}
                 </div>
@@ -332,40 +270,40 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
             </div>
           </div>
 
-          {/* Today's Metrics */}
-          <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-            <div className="border-r pr-2" style={{ borderColor: 'var(--border-subtle)' }}>
-              <span className="text-[10px] uppercase font-bold block truncate" style={{ color: 'var(--text-muted)' }}>
-                {isYouTube ? 'Today Content' : 'Today Posts'}
+          {/* Today's Metrics - Clean Tabular Numbers */}
+          <div className="grid grid-cols-3 gap-1.5 pt-1 text-center font-mono tabular-nums">
+            <div className="border-r border-slate-200 pr-1">
+              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
+                {isYouTube ? 'Content 24h' : 'Posts 24h'}
               </span>
-              <span className="text-base sm:text-lg font-extrabold block leading-tight mt-0.5" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-sm sm:text-base font-extrabold block leading-tight text-slate-900 mt-0.5">
                 {account.todayPosts !== null ? `${account.todayPosts}` : '0'}
               </span>
-              <span className="text-[10px] block truncate font-semibold mt-0.5" style={{ color: 'var(--accent-primary)' }}>
-                Goal: {account.targets.dailyPostsTarget ?? 5} / d
+              <span className="text-[9px] block truncate font-semibold text-emerald-700 mt-0.5 font-sans">
+                Goal: {account.targets.dailyPostsTarget ?? 5}/d
               </span>
             </div>
 
-            <div className="border-r px-2" style={{ borderColor: 'var(--border-subtle)' }}>
-              <span className="text-[10px] uppercase font-bold block truncate" style={{ color: 'var(--text-muted)' }}>
-                Today Views
+            <div className="border-r border-slate-200 px-1">
+              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
+                Views 24h
               </span>
-              <span className="text-base sm:text-lg font-extrabold block leading-tight mt-0.5 text-emerald-600 dark:text-emerald-400">
+              <span className="text-sm sm:text-base font-extrabold block leading-tight text-emerald-700 mt-0.5">
                 {account.todayViews !== null ? account.todayViews.toLocaleString() : '0'}
               </span>
-              <span className="text-[10px] block truncate font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
                 {account.targets.dailyViewsTarget ? `Tgt: ${account.targets.dailyViewsTarget.toLocaleString()}` : 'Tgt: Unset'}
               </span>
             </div>
 
-            <div className="pl-2">
-              <span className="text-[10px] uppercase font-bold block truncate" style={{ color: 'var(--text-muted)' }}>
-                {isYouTube ? 'Today Subs' : 'Today Followers'}
+            <div className="pl-1">
+              <span className="text-[9px] uppercase font-bold text-slate-500 block truncate font-sans">
+                Growth 24h
               </span>
-              <span className="text-base sm:text-lg font-extrabold block leading-tight mt-0.5 text-emerald-600 dark:text-emerald-400">
+              <span className="text-sm sm:text-base font-extrabold block leading-tight text-emerald-700 mt-0.5">
                 +{account.todayGrowth ?? 0}
               </span>
-              <span className="text-[10px] block truncate font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[9px] block truncate font-medium text-slate-400 mt-0.5 font-sans">
                 {account.targets.dailyFollowerGrowthTarget ? `Goal: +${account.targets.dailyFollowerGrowthTarget}` : 'Goal: Unset'}
               </span>
             </div>
@@ -373,22 +311,20 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
         </div>
       </div>
 
-      {/* RIGHT SIDE VERTICAL AUDIT WIDGET */}
+      {/* RIGHT AUDIT WIDGET - Distinct Green / Red Status */}
       <div
-        className={`w-24 sm:w-28 border-l p-4 flex flex-col items-center justify-center gap-2 text-center rounded-r-2xl transition-all relative shrink-0 ${
+        className={`w-24 sm:w-26 border-l p-3 flex flex-col items-center justify-between text-center shrink-0 transition-colors ${
           hasPostedToday
-            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-            : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+            : 'bg-rose-50/70 border-rose-200 text-rose-900'
         }`}
-        onMouseEnter={() => !hasPostedToday && setHoveredBadge('POST_AUDIT')}
-        onMouseLeave={() => setHoveredBadge(null)}
       >
-        <div className="flex flex-col items-center justify-center">
+        <div className="flex flex-col items-center justify-center pt-2">
           <div
-            className={`w-7 h-7 rounded-full flex items-center justify-center mb-1.5 ${
+            className={`w-7 h-7 rounded-full flex items-center justify-center mb-1.5 shadow-xs ${
               hasPostedToday
-                ? 'bg-emerald-500 text-white'
-                : 'bg-rose-500 text-white animate-pulse'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-rose-600 text-white'
             }`}
           >
             {hasPostedToday ? (
@@ -397,39 +333,29 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
               <XCircle className="w-4 h-4" />
             )}
           </div>
-          <span className="text-xs font-extrabold uppercase tracking-wider block">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider block">
             {hasPostedToday ? 'POSTED' : 'PENDING'}
           </span>
-          <span className="text-[10px] font-semibold opacity-80 block mt-0.5">
-            {hasPostedToday ? 'Verified' : 'No Post Today'}
+          <span className="text-[9px] font-bold opacity-75 block mt-0.5">
+            {hasPostedToday ? 'Verified' : 'No Post'}
           </span>
         </div>
 
-        <div className="w-full border-t my-1 opacity-30" style={{ borderColor: 'currentColor' }} />
+        {/* In-Charge Person Tag */}
+        <div className="w-full py-1 text-center border-t border-b border-black/5">
+          <span className="text-[8px] uppercase font-bold text-slate-500 block">Owner</span>
+          <span className="text-[10px] font-bold block truncate max-w-full text-slate-800">
+            {account.inChargePerson || 'Unassigned'}
+          </span>
+        </div>
 
-        <div className="text-center">
-          <span className="text-[10px] uppercase font-bold opacity-75 block">Daily Goal</span>
-          <span className="text-sm font-extrabold block mt-0.5" style={{ color: 'var(--text-primary)' }}>
+        {/* Daily Goal Count */}
+        <div className="pb-1 text-center font-mono tabular-nums">
+          <span className="text-[8px] uppercase font-bold text-slate-500 block font-sans">Daily Goal</span>
+          <span className="text-xs font-extrabold block text-slate-900">
             {account.todayPosts ?? 0} / {account.targets.dailyPostsTarget ?? 5}
           </span>
         </div>
-
-        {/* TOOLTIP FOR DAILY AUDIT */}
-        {hoveredBadge === 'POST_AUDIT' && !hasPostedToday && (
-          <div className="absolute right-full top-1/2 -translate-y-1/2 mr-3 z-[150] w-72 rounded-xl bg-rose-950 border border-rose-500 p-3.5 shadow-xl text-xs text-left animate-in fade-in duration-150 text-white">
-            <div className="flex items-center gap-1.5 text-rose-300 font-bold uppercase text-xs mb-1.5 pb-1 border-b border-rose-800">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
-              <span>Daily Publishing Notice</span>
-            </div>
-            <p className="font-medium text-xs leading-relaxed text-zinc-100">
-              Zero posts or videos published today across this property.
-            </p>
-            <div className="mt-2 pt-2 border-t border-rose-800/60 text-xs text-zinc-300 flex justify-between font-semibold">
-              <span>Status: <strong className="text-rose-300">PENDING</strong></span>
-              <span>Target: <strong className="text-emerald-400">{account.targets.dailyPostsTarget ?? 'Not configured'}</strong></span>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

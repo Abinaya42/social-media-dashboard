@@ -22,89 +22,69 @@ export const HealthStatusBox: React.FC<Props> = ({
   const isGrey = result.status === 'GREY';
 
   const badgeColor = isGreen
-    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
     : isRed
-    ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
-    : 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/20';
+    ? 'bg-rose-50 text-rose-800 border-rose-300'
+    : 'bg-slate-100 text-slate-700 border-slate-300';
 
   const cardBorder = isGreen
-    ? 'border-emerald-500/30 hover:border-emerald-500/50'
+    ? 'border-emerald-300 hover:border-emerald-400'
     : isRed
-    ? 'border-rose-500/30 hover:border-rose-500/50'
-    : 'border-[var(--border-subtle)]';
+    ? 'border-rose-300 hover:border-rose-400'
+    : 'border-slate-200';
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border p-6 transition-all duration-200 flex flex-col justify-between ${cardBorder} ${className}`}
-      style={{
-        backgroundColor: 'var(--bg-card)',
-        boxShadow: 'var(--card-shadow)'
-      }}
+      className={`relative overflow-hidden rounded-xl border bg-white p-5 transition-all duration-150 flex flex-col justify-between shadow-xs ${cardBorder} ${className}`}
     >
       {/* Top Banner & Title */}
       <div>
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 mb-4">
-          <div className="space-y-1 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 mb-3">
+          <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-2">
-              <span
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-xs font-extrabold shrink-0"
-                style={{
-                  backgroundColor: 'var(--accent-soft)',
-                  color: 'var(--accent-primary)',
-                  border: '1px solid var(--accent-border)'
-                }}
-              >
+              <span className="flex h-5 w-5 items-center justify-center rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 shrink-0">
                 {boxNumber}
               </span>
-              <h4
-                className="text-xs font-bold tracking-wider uppercase truncate"
-                style={{ color: 'var(--text-muted)' }}
-              >
+              <h4 className="text-[11px] font-bold tracking-wider uppercase truncate text-slate-500">
                 {title}
               </h4>
             </div>
-            <p className="text-sm sm:text-base font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            <p className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900">
               {subtitle}
             </p>
           </div>
 
           {/* Status Badge */}
           <div
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-extrabold border tracking-wide uppercase shrink-0 self-start ${badgeColor}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-extrabold border tracking-wide uppercase shrink-0 self-start ${badgeColor}`}
           >
-            {isGreen && <ShieldCheck className="w-4 h-4 text-emerald-500" />}
-            {isRed && <AlertTriangle className="w-4 h-4 text-rose-500" />}
-            {isGrey && <HelpCircle className="w-4 h-4 text-zinc-400" />}
+            {isGreen && <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />}
+            {isRed && <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />}
+            {isGrey && <HelpCircle className="w-3.5 h-3.5 text-slate-400" />}
             <span>{result.label}</span>
           </div>
         </div>
 
-        {/* Target vs Actual Display (Simplified, no nested box cage) */}
+        {/* Target vs Actual Display - Tabular Numbers */}
         {(result.actual !== undefined || result.target !== undefined) && (
-          <div
-            className="my-4 grid grid-cols-2 gap-4 py-3 border-y"
-            style={{ borderColor: 'var(--border-subtle)' }}
-          >
+          <div className="my-3 grid grid-cols-2 gap-4 py-2.5 border-y border-slate-100 font-mono tabular-nums">
             <div>
-              <span className="text-xs uppercase font-bold tracking-wider block" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[10px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
                 Actual Measured
               </span>
-              <span className="text-xl font-extrabold tracking-tight mt-0.5 block" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-lg font-extrabold tracking-tight mt-0.5 block text-slate-900">
                 {result.actual !== null && result.actual !== undefined
                   ? typeof result.actual === 'number'
                     ? result.actual.toLocaleString()
                     : result.actual
-                  : 'No telemetry data'}
+                  : 'No telemetry'}
               </span>
             </div>
             <div>
-              <span className="text-xs uppercase font-bold tracking-wider block" style={{ color: 'var(--text-muted)' }}>
-                Benchmark Target
+              <span className="text-[10px] uppercase font-bold tracking-wider block text-slate-500 font-sans">
+                Target Threshold
               </span>
-              <span
-                className="text-xl font-extrabold tracking-tight mt-0.5 block"
-                style={{ color: 'var(--accent-primary)' }}
-              >
+              <span className="text-lg font-extrabold tracking-tight mt-0.5 block text-emerald-700">
                 {result.target !== null && result.target !== undefined
                   ? typeof result.target === 'number'
                     ? result.target.toLocaleString()
@@ -114,23 +94,20 @@ export const HealthStatusBox: React.FC<Props> = ({
             </div>
           </div>
         )}
+
+        {/* Diagnostic Reason */}
+        <p className="text-xs font-medium leading-relaxed text-slate-600 mt-2">
+          {result.reason}
+        </p>
       </div>
 
-      {/* Mandatory Reason Disclosure */}
-      <div className="mt-2 text-xs sm:text-sm flex items-start gap-2 pt-2">
-        <span className="font-bold shrink-0" style={{ color: 'var(--text-muted)' }}>Status Note:</span>
-        <span
-          className={`font-semibold ${
-            isRed
-              ? 'text-rose-600 dark:text-rose-300'
-              : isGreen
-              ? 'text-emerald-600 dark:text-emerald-300'
-              : 'opacity-80'
-          }`}
-        >
-          {result.reason}
-        </span>
-      </div>
+      {/* Footer Rule Note */}
+      {boxNumber === 2 && (
+        <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>* Box 2 requires Box 1 GREEN condition</span>
+          <span className="font-bold text-emerald-700">Strict Verification</span>
+        </div>
+      )}
     </div>
   );
 };

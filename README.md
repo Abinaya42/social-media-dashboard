@@ -1,6 +1,6 @@
-# AuraMetrics — Social Media Intelligence Suite
+# Social Synce — Social Media Intelligence & Fleet Dashboard
 
-A production-grade enterprise social media intelligence dashboard built with **React 19**, **TypeScript**, **Tailwind CSS**, and **Supabase**.
+A clean, structured enterprise social media intelligence dashboard built with **React 19**, **TypeScript**, **Tailwind CSS**, and **Supabase**.
 
 ## 🚀 Key Features
 
