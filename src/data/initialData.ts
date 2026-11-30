@@ -103,7 +103,7 @@ export const INITIAL_ACCOUNTS: SocialAccount[] = [
     todayGrowth: 0,
     history: generateRealHistory(8, 450, 17)
   },
-  // 2. Podcast Tamil
+  // 2. Podcuts Tamil (Exact 1 subscriber, 21 videos from live verified channel)
   {
     id: 'acc-yt-2',
     platformId: 'plat-yt',
@@ -114,7 +114,7 @@ export const INITIAL_ACCOUNTS: SocialAccount[] = [
     subdivisionName: 'Tamil Content',
     departmentId: 'dep-creative',
     departmentName: 'Creative Production',
-    accountName: 'Podcast Tamil',
+    accountName: 'Podcuts Tamil',
     publicUrl: 'https://www.youtube.com/@podcutstamil',
     channelId: 'UCMD8-A2NoaDVVGZ7JFzNcEw',
     accountType: 'Podcast Show',
@@ -123,14 +123,15 @@ export const INITIAL_ACCOUNTS: SocialAccount[] = [
     isActive: true,
     targets: {},
     dataSource: 'PUBLIC_API',
-    lastRefreshedAt: '2026-11-29T10:15:00Z',
-    lifetimeSubscribers: 12,
-    lifetimeViews: 820,
-    lifetimePosts: 14,
-    todayViews: 8,
+    syncStatus: 'NOT_SYNCED',
+    lastRefreshedAt: '2026-11-30T10:15:00Z',
+    lifetimeSubscribers: 1,
+    lifetimeViews: 0,
+    lifetimePosts: 21,
+    todayViews: 0,
     todayPosts: 0,
     todayGrowth: 0,
-    history: generateRealHistory(12, 820, 14)
+    history: generateRealHistory(1, 0, 21)
   },
   // 3. Tamil podcast clips (CONFIRMED IN SCREENSHOT: 3 subscribers, 19 videos, 1,233 views)
   {

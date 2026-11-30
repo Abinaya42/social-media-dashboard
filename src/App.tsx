@@ -70,12 +70,18 @@ export function App() {
     }
   }, [accounts]);
 
-  // Initial mount live sync check
+  // Initial mount live sync check & 30-second polling interval
   useEffect(() => {
     liveMetricsService.syncAccountsWithLiveApi(accounts, false).then((synced) => {
       setAccounts(synced);
     });
-  }, []);
+
+    const pollTimer = setInterval(() => {
+      refreshTelemetry();
+    }, 30000);
+
+    return () => clearInterval(pollTimer);
+  }, [refreshTelemetry]);
 
   // Supabase Realtime Subscription (if connected)
   useEffect(() => {

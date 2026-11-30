@@ -196,7 +196,14 @@ export const liveMetricsService = {
   async testYouTubeConnection(key: string, channelId = 'UCJs4-8CiBOQkHSxGZ0NxQSQ'): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
       const res = await fetch(
-        `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${channelId}&key=${key}`
+        `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${channelId}&key=${key}&_t=${Date.now()}`,
+        {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        }
       );
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
@@ -232,7 +239,14 @@ export const liveMetricsService = {
   async testInstagramConnection(token: string, instagramId = '54262176288'): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
       const res = await fetch(
-        `https://graph.facebook.com/v19.0/${instagramId}?fields=followers_count,media_count,name,username&access_token=${token}`
+        `https://graph.facebook.com/v19.0/${instagramId}?fields=followers_count,media_count,name,username&access_token=${token}&_t=${Date.now()}`,
+        {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        }
       );
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
@@ -259,7 +273,7 @@ export const liveMetricsService = {
     }
   },
 
-  // Fetch live YouTube channel metrics for multiple IDs (with delta calculation)
+  // Fetch live YouTube channel metrics for multiple IDs (with delta calculation and cache-busting)
   async fetchLiveYouTubeChannels(channelIds: string[], forceRefresh = false): Promise<Record<string, LiveChannelStats>> {
     const apiKey = this.getYouTubeApiKey();
     if (!apiKey || channelIds.length === 0) return {};
@@ -272,7 +286,14 @@ export const liveMetricsService = {
 
     try {
       const res = await fetch(
-        `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${channelIds.join(',')}&key=${apiKey}`
+        `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${channelIds.join(',')}&key=${apiKey}&_t=${Date.now()}`,
+        {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        }
       );
       if (!res.ok) {
         if (res.status === 403) {
@@ -298,7 +319,7 @@ export const liveMetricsService = {
             id: `yt-sub-${Date.now()}-${Math.random()}`,
             platform: 'YouTube',
             type: 'subscriber',
-            title: `+${deltaSubs} New Subscriber!`,
+            title: `+${deltaSubs} New Subscriber on YouTube!`,
             delta: deltaSubs,
             total: subs,
             accountName: channelName,
@@ -320,7 +341,9 @@ export const liveMetricsService = {
         };
       });
 
-      setCache(cacheKey, result, 12); // 12s cache for fast 10-15s polling
+      if (!forceRefresh) {
+        setCache(cacheKey, result, 5); // Short 5s cache max
+      }
       localStorage.setItem('social_sync_last_synced_at', new Date().toISOString());
       return result;
     } catch {
@@ -348,7 +371,14 @@ export const liveMetricsService = {
 
       try {
         const res = await fetch(
-          `https://graph.facebook.com/v19.0/${igId}?fields=followers_count,media_count,name,username,media{like_count,comments_count}&access_token=${token}`
+          `https://graph.facebook.com/v19.0/${igId}?fields=followers_count,media_count,name,username,media{like_count,comments_count}&access_token=${token}&_t=${Date.now()}`,
+          {
+            cache: 'no-store',
+            headers: {
+              'Cache-Control': 'no-cache, no-store, must-revalidate',
+              'Pragma': 'no-cache'
+            }
+          }
         );
         if (!res.ok) {
           const errJson = await res.json().catch(() => ({}));
@@ -371,7 +401,7 @@ export const liveMetricsService = {
             id: `ig-fol-${Date.now()}-${Math.random()}`,
             platform: 'Instagram',
             type: 'follower',
-            title: `+${deltaFollowers} New Follower!`,
+            title: `+${deltaFollowers} New Follower on Instagram!`,
             delta: deltaFollowers,
             total: followers,
             accountName: profileName,
@@ -417,7 +447,9 @@ export const liveMetricsService = {
           lastDeltaTime: deltaFollowers > 0 || deltaLikes > 0 ? nowTime : undefined
         };
         result[igId] = stats;
-        setCache(cacheKey, stats, 12);
+        if (!forceRefresh) {
+          setCache(cacheKey, stats, 5);
+        }
       } catch {
         // Continue loop
       }
@@ -442,7 +474,14 @@ export const liveMetricsService = {
 
     try {
       const searchRes = await fetch(
-        `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&order=date&maxResults=${limit}&type=video&key=${apiKey}`
+        `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&order=date&maxResults=${limit}&type=video&key=${apiKey}&_t=${Date.now()}`,
+        {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        }
       );
       if (!searchRes.ok) return [];
       const searchData = await searchRes.json();
@@ -452,7 +491,14 @@ export const liveMetricsService = {
       if (videoIds.length === 0) return [];
 
       const vidRes = await fetch(
-        `https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=${videoIds.join(',')}&key=${apiKey}`
+        `https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=${videoIds.join(',')}&key=${apiKey}&_t=${Date.now()}`,
+        {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        }
       );
       if (!vidRes.ok) return [];
       const vidData = await vidRes.json();

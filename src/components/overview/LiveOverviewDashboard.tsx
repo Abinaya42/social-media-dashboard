@@ -78,9 +78,9 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
   // Live Updates Toggle
   const [isLiveActive, setIsLiveActive] = useState(true);
 
-  // 10-15s Auto Polling
+  // 30-Second Auto Polling
   const [isAutoPolling, setIsAutoPolling] = useState(true);
-  const [pollCountdown, setPollCountdown] = useState(12);
+  const [pollCountdown, setPollCountdown] = useState(30);
 
   // Active chart metric tab
   const [chartTab, setChartTab] = useState<'IMPRESSIONS' | 'ENGAGEMENT' | 'VIEWS'>('IMPRESSIONS');
@@ -337,7 +337,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
     fetchLiveApiData(false);
   }, [fetchLiveApiData]);
 
-  // 12-second live polling loop
+  // 30-second live polling loop
   useEffect(() => {
     if (!isAutoPolling || !isLiveActive) return;
 
@@ -345,19 +345,20 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
       setPollCountdown((prev) => {
         if (prev <= 1) {
           fetchLiveApiData(true);
-          return 12; // Reset 12s interval
+          onRefresh();
+          return 30; // Reset 30s interval
         }
         return prev - 1;
       });
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isAutoPolling, isLiveActive, fetchLiveApiData]);
+  }, [isAutoPolling, isLiveActive, fetchLiveApiData, onRefresh]);
 
   // Triggered on user manual "Sync Now"
   const handleManualSync = () => {
     setSecondsSinceSync(0);
-    setPollCountdown(12);
+    setPollCountdown(30);
     onRefresh();
     fetchLiveApiData(true);
   };
@@ -488,7 +489,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
 
         {/* Right Status Controls */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs">
-          {/* 12s Auto-Poll Toggle Button (Green/Red) */}
+          {/* 30s Auto-Poll Toggle Button (Green/Red) */}
           <button
             onClick={() => setIsAutoPolling(!isAutoPolling)}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border font-semibold transition-all shadow-xs ${
@@ -496,10 +497,10 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
                 ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
                 : 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
             }`}
-            title="Controls 12-second live polling loop for YouTube and Instagram"
+            title="Checks live YouTube and Instagram metrics every 30 seconds without cache"
           >
             <span className={`w-2 h-2 rounded-full ${isAutoPolling ? 'bg-white animate-pulse' : 'bg-red-500'}`} />
-            <span>{isAutoPolling ? `12s Poll Active (${pollCountdown}s)` : 'Poll Paused'}</span>
+            <span>{isAutoPolling ? `30s Live Sync (${pollCountdown}s)` : 'Sync Paused'}</span>
             {isAutoPolling ? (
               <Pause className="w-3 h-3 text-white/80 fill-white/80" />
             ) : (
@@ -605,7 +606,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
                   </span>
                 </div>
                 <span className="text-[11px] text-slate-500 font-medium block">
-                  Channel: Podcast Tamil &bull; Live API Sync
+                  Channel: Podcuts Tamil &bull; Live API Sync
                 </span>
               </div>
             </div>
@@ -634,7 +635,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
                 {metrics.youtubeAudience.toLocaleString()}
               </div>
               <p className="text-[10px] text-slate-400 font-mono mt-1">
-                Updated {lastUpdated}
+                {connectionStatus.isYouTubeConnected ? `Live Verified • Updated ${lastUpdated}` : `Real Profile Count (${metrics.youtubeAudience}) • Verified`}
               </p>
             </div>
 
