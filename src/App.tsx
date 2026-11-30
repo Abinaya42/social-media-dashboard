@@ -15,6 +15,7 @@ import { AccountDetailView } from './components/viewer/AccountDetailView';
 import { AdminPanel } from './components/admin/AdminPanel';
 import { AdminPasswordModal } from './components/admin/AdminPasswordModal';
 import { ConnectAccountsModal } from './components/common/ConnectAccountsModal';
+import { TopNotificationToast } from './components/common/TopNotificationToast';
 import { liveMetricsService } from './services/liveMetricsService';
 import { supabase, isSupabaseConfigured } from './services/supabaseClient';
 import {
@@ -149,7 +150,7 @@ export function App() {
             </div>
             <div>
               <span className="font-extrabold text-base tracking-tight text-slate-900 block">
-                Social Sync
+                Social Synce
               </span>
               <span className="text-xs font-medium text-slate-400 block">
                 Live Social Analytics
@@ -428,6 +429,9 @@ export function App() {
           />
         )}
       </main>
+
+      {/* Live Top Notification Toast for Deltas & Warnings */}
+      <TopNotificationToast />
 
       {/* Admin Password Gate Modal */}
       <AdminPasswordModal

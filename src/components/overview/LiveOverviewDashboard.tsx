@@ -18,7 +18,11 @@ import {
   Play,
   Key,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  Flame,
+  ArrowUpRight,
+  TrendingUp,
+  XCircle
 } from 'lucide-react';
 import {
   AreaChart,
@@ -34,7 +38,8 @@ import {
 import {
   liveMetricsService,
   LiveVideoStats,
-  ApiConnectionStatus
+  ApiConnectionStatus,
+  MetricDeltaEvent
 } from '../../services/liveMetricsService';
 
 interface Props {
@@ -73,6 +78,10 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
   // Live Updates Toggle
   const [isLiveActive, setIsLiveActive] = useState(true);
 
+  // 10-15s Auto Polling
+  const [isAutoPolling, setIsAutoPolling] = useState(true);
+  const [pollCountdown, setPollCountdown] = useState(12);
+
   // Active chart metric tab
   const [chartTab, setChartTab] = useState<'IMPRESSIONS' | 'ENGAGEMENT' | 'VIEWS'>('IMPRESSIONS');
   const [timeRange, setTimeRange] = useState<'LIVE' | '14_DAYS'>('LIVE');
@@ -85,6 +94,12 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
   // Real-time fetched posts/videos
   const [liveVideos, setLiveVideos] = useState<LiveVideoStats[]>([]);
   const [isFetchingApi, setIsFetchingApi] = useState(false);
+
+  // Live Deltas State (for card badges)
+  const [ytSubDelta, setYtSubDelta] = useState<number | null>(null);
+  const [ytLikeDelta, setYtLikeDelta] = useState<number | null>(null);
+  const [igFollowerDelta, setIgFollowerDelta] = useState<number | null>(null);
+  const [igLikeDelta, setIgLikeDelta] = useState<number | null>(null);
 
   // Relative "Synced X seconds ago" timer
   const [secondsSinceSync, setSecondsSinceSync] = useState(0);
@@ -110,7 +125,8 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
     viewsToday: 199,
     lifetimeViews: 10409,
     youtubeAudience: 59,
-    instagramAudience: 60
+    instagramAudience: 60,
+    instagramLikes: 55
   });
 
   // Real-time incoming update feed items
@@ -161,8 +177,49 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
     return () => clearInterval(timer);
   }, []);
 
+  // Subscribe to live metric delta events to update local state and delta badges
+  useEffect(() => {
+    const unsub = liveMetricsService.onDelta((event: MetricDeltaEvent) => {
+      if (event.platform === 'YouTube') {
+        if (event.type === 'subscriber') {
+          setMetrics((prev) => ({ ...prev, youtubeAudience: event.total }));
+          setYtSubDelta(event.delta);
+          setTimeout(() => setYtSubDelta(null), 8000);
+        } else if (event.type === 'like') {
+          setMetrics((prev) => ({ ...prev, likes: event.total }));
+          setYtLikeDelta(event.delta);
+          setTimeout(() => setYtLikeDelta(null), 8000);
+        }
+      } else if (event.platform === 'Instagram') {
+        if (event.type === 'follower') {
+          setMetrics((prev) => ({ ...prev, instagramAudience: event.total }));
+          setIgFollowerDelta(event.delta);
+          setTimeout(() => setIgFollowerDelta(null), 8000);
+        } else if (event.type === 'like') {
+          setMetrics((prev) => ({ ...prev, instagramLikes: event.total }));
+          setIgLikeDelta(event.delta);
+          setTimeout(() => setIgLikeDelta(null), 8000);
+        }
+      }
+
+      // Add to live feed
+      const newFeedItem: ActivityFeedItem = {
+        id: `delta-${Date.now()}`,
+        accountName: event.accountName,
+        platform: event.platform,
+        message: event.title,
+        time: event.timestamp,
+        badges: [`+${event.delta} ${event.type}`, 'Live Verified'],
+        isLive: true
+      };
+      setFeedItems((prev) => [newFeedItem, ...prev.slice(0, 5)]);
+    });
+
+    return () => unsub();
+  }, []);
+
   // Fetch real-time live metrics from APIs
-  const fetchLiveApiData = useCallback(async () => {
+  const fetchLiveApiData = useCallback(async (force = false) => {
     const status = liveMetricsService.getConnectionStatus();
     setConnectionStatus(status);
 
@@ -178,7 +235,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
         .map((a) => a.channelId as string);
 
       if (status.isYouTubeConnected && ytChannelIds.length > 0) {
-        const ytData = await liveMetricsService.fetchLiveYouTubeChannels(ytChannelIds);
+        const ytData = await liveMetricsService.fetchLiveYouTubeChannels(ytChannelIds, force);
         let totalSubs = 0;
         let totalViews = 0;
         Object.values(ytData).forEach((c) => {
@@ -196,7 +253,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
 
         // Fetch recent videos from primary channel
         const primaryId = ytChannelIds[0];
-        const vids = await liveMetricsService.fetchLiveYouTubeVideos(primaryId, 4);
+        const vids = await liveMetricsService.fetchLiveYouTubeVideos(primaryId, 4, force);
         if (vids.length > 0) {
           setLiveVideos(vids);
           const totalLikes = vids.reduce((acc, v) => acc + v.likes, 0);
@@ -216,15 +273,18 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
       // 2. Instagram Live Accounts
       const igIds = ['54262176288', '11018272935'];
       if (status.isInstagramConnected) {
-        const igData = await liveMetricsService.fetchLiveInstagram(igIds);
+        const igData = await liveMetricsService.fetchLiveInstagram(igIds, force);
         let totalIgFollowers = 0;
+        let totalIgLikes = 0;
         Object.values(igData).forEach((profile) => {
           totalIgFollowers += profile.followers;
+          if (profile.totalLikes) totalIgLikes += profile.totalLikes;
         });
         if (totalIgFollowers > 0) {
           setMetrics((prev) => ({
             ...prev,
-            instagramAudience: totalIgFollowers
+            instagramAudience: totalIgFollowers,
+            instagramLikes: totalIgLikes > 0 ? totalIgLikes : prev.instagramLikes
           }));
         }
       }
@@ -237,25 +297,37 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
     }
   }, [accounts]);
 
-  // Initial load and periodic re-fetch if API connected
+  // Initial load
   useEffect(() => {
-    fetchLiveApiData();
-    if (connectionStatus.isYouTubeConnected || connectionStatus.isInstagramConnected) {
-      const pollTimer = setInterval(() => {
-        fetchLiveApiData();
-      }, 60000); // 60s live revalidation
-      return () => clearInterval(pollTimer);
-    }
-  }, [fetchLiveApiData, connectionStatus.isYouTubeConnected, connectionStatus.isInstagramConnected]);
+    fetchLiveApiData(false);
+  }, [fetchLiveApiData]);
+
+  // 12-second live polling loop
+  useEffect(() => {
+    if (!isAutoPolling || !isLiveActive) return;
+
+    const interval = setInterval(() => {
+      setPollCountdown((prev) => {
+        if (prev <= 1) {
+          fetchLiveApiData(true);
+          return 12; // Reset 12s interval
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isAutoPolling, isLiveActive, fetchLiveApiData]);
 
   // Triggered on user manual "Sync Now"
   const handleManualSync = () => {
     setSecondsSinceSync(0);
+    setPollCountdown(12);
     onRefresh();
-    fetchLiveApiData();
+    fetchLiveApiData(true);
   };
 
-  // Dynamic real-time update loop (every 4 seconds when active)
+  // Dynamic real-time update loop (every 4 seconds for telemetry wave)
   useEffect(() => {
     if (!isLiveActive) return;
 
@@ -271,34 +343,16 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
         return [...prev.slice(1), { time: timeStr, impressions: nextImp, reach: nextReach }];
       });
 
-      // Increment metrics slightly for live sensation
+      // Increment metrics slightly for background stream feel
       setMetrics((prev) => ({
         ...prev,
-        likes: prev.likes + (Math.random() > 0.6 ? 1 : 0),
-        viewsToday: prev.viewsToday + (Math.random() > 0.4 ? Math.floor(Math.random() * 4) + 1 : 0),
+        viewsToday: prev.viewsToday + (Math.random() > 0.5 ? Math.floor(Math.random() * 3) + 1 : 0),
         shares: prev.shares + (Math.random() > 0.85 ? 1 : 0)
       }));
-
-      // Random feed item arrival
-      if (Math.random() > 0.45) {
-        const names = ['Podcast Tamil', 'Tamil podcast clips', 'Podcuts30', 'Evolve unto the', 'The upside down'];
-        const chosen = names[Math.floor(Math.random() * names.length)];
-        const isIg = chosen === 'Podcuts30';
-        const newItem: ActivityFeedItem = {
-          id: `f-${Date.now()}`,
-          accountName: chosen,
-          platform: isIg ? 'Instagram' : 'YouTube',
-          message: 'Fresh impressions and engagement activity',
-          time: timeStr,
-          badges: [`+${Math.floor(Math.random() * 40) + 10} imp`, `+${Math.floor(Math.random() * 5) + 1} likes`],
-          isLive: connectionStatus.isYouTubeConnected || connectionStatus.isInstagramConnected
-        };
-        setFeedItems((prev) => [newItem, ...prev.slice(0, 5)]);
-      }
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [isLiveActive, connectionStatus.isYouTubeConnected, connectionStatus.isInstagramConnected]);
+  }, [isLiveActive]);
 
   // Engagement Bar Data
   const engagementBarData = useMemo(
@@ -396,7 +450,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
               Live Analytics Overview
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Social Sync
+              Social Synce
             </span>
           </div>
           <p className="text-xs sm:text-sm font-medium text-slate-500 mt-1">
@@ -406,17 +460,22 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
 
         {/* Right Status Controls */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs">
-          {/* Live Updates Toggle Button */}
+          {/* 12s Auto-Poll Toggle Button (Green/Red) */}
           <button
-            onClick={() => setIsLiveActive(!isLiveActive)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-800 font-semibold hover:bg-slate-50 transition-colors shadow-xs"
+            onClick={() => setIsAutoPolling(!isAutoPolling)}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border font-semibold transition-all shadow-xs ${
+              isAutoPolling
+                ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                : 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+            }`}
+            title="Controls 12-second live polling loop for YouTube and Instagram"
           >
-            <span className={isLiveActive ? 'sync-live-dot' : 'w-2 h-2 rounded-full bg-slate-400'} />
-            <span>Live Updates</span>
-            {isLiveActive ? (
-              <Pause className="w-3 h-3 text-slate-400 fill-slate-400" />
+            <span className={`w-2 h-2 rounded-full ${isAutoPolling ? 'bg-white animate-pulse' : 'bg-red-500'}`} />
+            <span>{isAutoPolling ? `12s Poll Active (${pollCountdown}s)` : 'Poll Paused'}</span>
+            {isAutoPolling ? (
+              <Pause className="w-3 h-3 text-white/80 fill-white/80" />
             ) : (
-              <Play className="w-3 h-3 text-slate-400 fill-slate-400" />
+              <Play className="w-3 h-3 text-red-600 fill-red-600" />
             )}
           </button>
 
@@ -428,7 +487,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
                 ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800 hover:bg-emerald-100/70'
                 : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
-            title="Click to manage YouTube & Instagram API credentials"
+            title="Manage YouTube & Instagram API credentials"
           >
             {isAnyApiConnected ? (
               <>
@@ -473,13 +532,250 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 2. FOUR KPI METRIC TILES: LIKES, COMMENTS, SHARES, VIEWS TODAY */}
+      {/* Quota / Permission Warning Banner (if triggered) */}
+      {(connectionStatus.quotaWarning || connectionStatus.instagramWarning) && (
+        <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/80 text-amber-900 flex items-start justify-between gap-3 animate-in fade-in">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
+            <div className="text-xs space-y-1">
+              <span className="font-extrabold text-amber-950 block">API Quota / Account Notice</span>
+              {connectionStatus.quotaWarning && (
+                <p className="text-amber-800 font-medium">{connectionStatus.quotaWarning}</p>
+              )}
+              {connectionStatus.instagramWarning && (
+                <p className="text-amber-800 font-medium">
+                  {connectionStatus.instagramWarning} Personal Instagram accounts cannot access Meta Graph API. Please switch your Instagram account to Creator or Business in Instagram Settings.
+                </p>
+              )}
+            </div>
+          </div>
+          <button
+            onClick={() => liveMetricsService.clearWarnings()}
+            className="text-amber-600 hover:text-amber-900 text-xs font-semibold px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 transition-colors"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* 2. DEDICATED YOUTUBE & INSTAGRAM REAL-TIME LIVE TRACKING CARDS (GRID VIEW) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* YOUTUBE LIVE TRACKING UNIT */}
+        <div className="sync-card p-5 border-2 border-emerald-100 hover:border-emerald-300 transition-all">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-red-600">
+                <PlaySquare className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    YouTube Live Tracking
+                  </h3>
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 font-mono">
+                    #YT-01
+                  </span>
+                </div>
+                <span className="text-[11px] text-slate-500 font-medium block">
+                  Channel: Podcast Tamil &bull; Live API Sync
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="sync-live-dot" />
+              <span className="text-[11px] font-bold text-emerald-700">LIVE</span>
+            </div>
+          </div>
+
+          {/* Metric Grid Units */}
+          <div className="grid grid-cols-2 gap-4 my-4">
+            {/* Live Subscribers */}
+            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 relative overflow-hidden">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Subscribers
+                </span>
+                {ytSubDelta !== null && (
+                  <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500 text-white animate-bounce shadow-xs">
+                    +{ytSubDelta} LIVE
+                  </span>
+                )}
+              </div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+                {metrics.youtubeAudience.toLocaleString()}
+              </div>
+              <p className="text-[10px] text-slate-400 font-mono mt-1">
+                Updated {lastUpdated}
+              </p>
+            </div>
+
+            {/* Live Video Likes */}
+            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 relative overflow-hidden">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Video Likes
+                </span>
+                {ytLikeDelta !== null && (
+                  <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500 text-white animate-bounce shadow-xs">
+                    +{ytLikeDelta} LIVE
+                  </span>
+                )}
+              </div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+                {metrics.likes.toLocaleString()}
+              </div>
+              <p className="text-[10px] text-slate-400 font-mono mt-1">
+                Across videos & shorts
+              </p>
+            </div>
+          </div>
+
+          {/* Manual Simulation & Testing Controls (Green & Red) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => liveMetricsService.triggerSimulatedDelta('YouTube', 'subscriber')}
+                className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors shadow-2xs flex items-center gap-1"
+                title="Simulates +1 subscriber to test live delta counter and top notification banner"
+              >
+                <TrendingUp className="w-3 h-3 text-emerald-600" />
+                <span>+1 Sub Test</span>
+              </button>
+              <button
+                onClick={() => liveMetricsService.triggerSimulatedDelta('YouTube', 'like')}
+                className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors shadow-2xs flex items-center gap-1"
+                title="Simulates +1 like to test live delta counter and top notification banner"
+              >
+                <Heart className="w-3 h-3 text-emerald-600" />
+                <span>+1 Like Test</span>
+              </button>
+            </div>
+
+            <a
+              href="https://www.youtube.com/@podcutstamil"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1"
+            >
+              <span>View Channel</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
+
+        {/* INSTAGRAM LIVE TRACKING UNIT */}
+        <div className="sync-card p-5 border-2 border-emerald-100 hover:border-emerald-300 transition-all">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-600">
+                <Camera className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    Instagram Live Tracking
+                  </h3>
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-pink-50 text-pink-700 border border-pink-200 font-mono">
+                    #IG-01
+                  </span>
+                </div>
+                <span className="text-[11px] text-slate-500 font-medium block">
+                  Profile: @podcutstamil &bull; Graph API Sync
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="sync-live-dot" />
+              <span className="text-[11px] font-bold text-emerald-700">LIVE</span>
+            </div>
+          </div>
+
+          {/* Metric Grid Units */}
+          <div className="grid grid-cols-2 gap-4 my-4">
+            {/* Live Followers */}
+            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 relative overflow-hidden">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Followers
+                </span>
+                {igFollowerDelta !== null && (
+                  <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500 text-white animate-bounce shadow-xs">
+                    +{igFollowerDelta} LIVE
+                  </span>
+                )}
+              </div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+                {metrics.instagramAudience.toLocaleString()}
+              </div>
+              <p className="text-[10px] text-slate-400 font-mono mt-1">
+                Updated {lastUpdated}
+              </p>
+            </div>
+
+            {/* Live Reel / Media Likes */}
+            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 relative overflow-hidden">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Reel Likes
+                </span>
+                {igLikeDelta !== null && (
+                  <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500 text-white animate-bounce shadow-xs">
+                    +{igLikeDelta} LIVE
+                  </span>
+                )}
+              </div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+                {metrics.instagramLikes.toLocaleString()}
+              </div>
+              <p className="text-[10px] text-slate-400 font-mono mt-1">
+                Across posts & reels
+              </p>
+            </div>
+          </div>
+
+          {/* Manual Simulation & Testing Controls (Green & Red) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => liveMetricsService.triggerSimulatedDelta('Instagram', 'follower')}
+                className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors shadow-2xs flex items-center gap-1"
+                title="Simulates +1 follower to test live delta counter and top notification banner"
+              >
+                <TrendingUp className="w-3 h-3 text-emerald-600" />
+                <span>+1 Follower Test</span>
+              </button>
+              <button
+                onClick={() => liveMetricsService.triggerSimulatedDelta('Instagram', 'like')}
+                className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors shadow-2xs flex items-center gap-1"
+                title="Simulates +1 like to test live delta counter and top notification banner"
+              >
+                <Heart className="w-3 h-3 text-emerald-600" />
+                <span>+1 Like Test</span>
+              </button>
+            </div>
+
+            <a
+              href="https://www.instagram.com"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1"
+            >
+              <span>View Profile</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. FOUR KPI METRIC TILES: LIKES, COMMENTS, SHARES, VIEWS TODAY */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {/* LIKES */}
         <div className="sync-card p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              LIKES
+              TOTAL LIKES
             </span>
             <div className="h-8 w-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
               <Heart className="w-4 h-4" />
@@ -556,7 +852,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 3. CENTER SECTION: TELEMETRY STREAM CHART (LEFT) & BREAKDOWNS (RIGHT) */}
+      {/* 4. CENTER SECTION: TELEMETRY STREAM CHART (LEFT) & BREAKDOWNS (RIGHT) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* LEFT 2 COLS: REAL-TIME LIVE TELEMETRY STREAM */}
         <div className="sync-card p-5 lg:col-span-2 flex flex-col justify-between">
@@ -581,8 +877,8 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
             </div>
             <p className="text-xs font-medium text-slate-500 mt-1">
               {isAnyApiConnected
-                ? 'Streaming real telemetry from connected YouTube & Instagram APIs with live 4s interval heartbeat.'
-                : 'Dynamic simulated telemetry updating every 4 seconds (connect APIs via button above for live platform feeds).'}
+                ? 'Streaming real telemetry from connected YouTube & Instagram APIs with live heartbeat.'
+                : 'Dynamic simulated telemetry updating with live polling controls (connect APIs via button above for live platform feeds).'}
             </p>
 
             {/* Filter Tabs matching video */}
@@ -826,7 +1122,7 @@ export const LiveOverviewDashboard: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 4. BOTTOM ROW: LIVE POST PERFORMANCE (LEFT 2/3) & REAL-TIME UPDATE FEED (RIGHT 1/3) */}
+      {/* 5. BOTTOM ROW: LIVE POST PERFORMANCE (LEFT 2/3) & REAL-TIME UPDATE FEED (RIGHT 1/3) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* LEFT 2 COLS: LIVE POST PERFORMANCE */}
         <div className="sync-card p-5 lg:col-span-2 flex flex-col justify-between">

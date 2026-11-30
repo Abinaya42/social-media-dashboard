@@ -139,7 +139,7 @@ export const ConnectAccountsModal: React.FC<ConnectAccountsModalProps> = ({
                 </span>
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                Connect real YouTube & Instagram accounts to stream real-time metrics into Social Sync.
+                Connect real YouTube & Instagram accounts to stream real-time metrics into Social Synce.
               </p>
             </div>
           </div>
@@ -367,8 +367,9 @@ export const ConnectAccountsModal: React.FC<ConnectAccountsModalProps> = ({
                 <span className="font-semibold text-gray-700 block">How to get your Meta Graph API Access Token:</span>
                 <ol className="list-decimal list-inside space-y-1 text-gray-600 text-[11px] leading-relaxed">
                   <li>Visit <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noreferrer" className="text-emerald-600 hover:underline inline-flex items-center gap-0.5">Meta Graph API Explorer <ExternalLink className="w-3 h-3" /></a>.</li>
-                  <li>Select your Meta App and add permissions: <code className="bg-gray-200 px-1 py-0.5 rounded text-[10px]">instagram_basic</code>, <code className="bg-gray-200 px-1 py-0.5 rounded text-[10px]">pages_show_list</code>.</li>
-                  <li>Click <strong>Generate Access Token</strong> and authorize your Instagram Business page.</li>
+                  <li>Select your Meta App and add permissions: <code className="bg-gray-200 px-1 py-0.5 rounded text-[10px]">instagram_basic</code>, <code className="bg-gray-200 px-1 py-0.5 rounded text-[10px]">instagram_business_basic</code>, <code className="bg-gray-200 px-1 py-0.5 rounded text-[10px]">instagram_business_manage_insights</code>, <code className="bg-gray-200 px-1 py-0.5 rounded text-[10px]">pages_show_list</code>.</li>
+                  <li>Ensure your Instagram account is switched to <strong>Creator</strong> or <strong>Business</strong> (Personal Instagram accounts are not supported by Graph API).</li>
+                  <li>Click <strong>Generate Access Token</strong> and authorize your Instagram account.</li>
                   <li>Paste the generated token above and test connection.</li>
                 </ol>
               </div>
