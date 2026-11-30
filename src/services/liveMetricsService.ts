@@ -1,4 +1,5 @@
 // Service to fetch real-time social metrics directly via YouTube Data API v3 and Meta Graph API
+import { SocialAccount } from '../types';
 
 export interface LiveChannelStats {
   id: string;
@@ -567,5 +568,86 @@ export const liveMetricsService = {
         });
       }
     }
+  },
+
+  // Synchronize the full accounts list with real-time live API metrics
+  async syncAccountsWithLiveApi(accounts: SocialAccount[], forceRefresh = false): Promise<SocialAccount[]> {
+    const ytKey = this.getYouTubeApiKey();
+    const metaToken = this.getMetaGraphToken();
+
+    // 1. YouTube Live Sync
+    let ytData: Record<string, LiveChannelStats> = {};
+    if (ytKey) {
+      const channelIds = accounts
+        .filter((a) => a.platformName.toLowerCase().includes('youtube') && a.channelId)
+        .map((a) => a.channelId as string);
+      if (channelIds.length > 0) {
+        ytData = await this.fetchLiveYouTubeChannels(channelIds, forceRefresh);
+      }
+    }
+
+    // 2. Instagram Live Sync
+    let igData: Record<string, LiveInstagramStats> = {};
+    if (metaToken) {
+      const igIds = accounts
+        .filter((a) => a.platformName.toLowerCase().includes('instagram') && a.instagramId)
+        .map((a) => a.instagramId as string);
+      if (igIds.length > 0) {
+        igData = await this.fetchLiveInstagram(igIds, forceRefresh);
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+
+    return accounts.map((acc) => {
+      const isYt = acc.platformName.toLowerCase().includes('youtube');
+      const isIg = acc.platformName.toLowerCase().includes('instagram');
+
+      if (isYt && acc.channelId && ytData[acc.channelId]) {
+        const stats = ytData[acc.channelId];
+        return {
+          ...acc,
+          lifetimeSubscribers: stats.subscribers,
+          lifetimeViews: stats.totalViews,
+          lifetimePosts: stats.videoCount,
+          syncStatus: 'SYNCED' as const,
+          lastRefreshedAt: nowIso
+        };
+      }
+
+      if (isIg && acc.instagramId && igData[acc.instagramId]) {
+        const stats = igData[acc.instagramId];
+        return {
+          ...acc,
+          lifetimeSubscribers: stats.followers, // Exact real follower count from API (e.g. 0)
+          lifetimePosts: stats.mediaCount,
+          syncStatus: 'SYNCED' as const,
+          lastRefreshedAt: nowIso
+        };
+      }
+
+      // If not synced via live API
+      if (isYt) {
+        return {
+          ...acc,
+          syncStatus: ytKey ? (historyState.lastWarnings.quota ? 'AUTH_ERROR' as const : 'NOT_SYNCED' as const) : 'NOT_SYNCED' as const,
+          lastRefreshedAt: acc.lastRefreshedAt || nowIso
+        };
+      }
+
+      if (isIg) {
+        return {
+          ...acc,
+          // Ensure zero followers is preserved instead of fake mock numbers
+          lifetimeSubscribers: acc.lifetimeSubscribers !== null && acc.lifetimeSubscribers !== undefined ? acc.lifetimeSubscribers : 0,
+          lifetimeViews: acc.lifetimeViews !== null && acc.lifetimeViews !== undefined ? acc.lifetimeViews : 0,
+          lifetimePosts: acc.lifetimePosts !== null && acc.lifetimePosts !== undefined ? acc.lifetimePosts : 0,
+          syncStatus: metaToken ? 'AUTH_ERROR' as const : 'NOT_SYNCED' as const,
+          lastRefreshedAt: acc.lastRefreshedAt || nowIso
+        };
+      }
+
+      return acc;
+    });
   }
 };

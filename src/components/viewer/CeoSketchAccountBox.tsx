@@ -104,12 +104,27 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
               </span>
             </div>
 
-            {/* Live Delta Tick Indicator */}
+            {/* Live Delta Tick Indicator & Sync Status */}
             <div className="flex items-center gap-1 font-bold">
-              <span className="ping-green-manual" />
-              <span className="text-[#15803D] bg-[#F0FDF4] px-1 py-0.2 rounded border border-[#86EFAC] live-delta-tick">
-                &Delta; +{account.liveDeltaViews ?? 0} views
-              </span>
+              {account.syncStatus === 'SYNCED' ? (
+                <span className="text-[9px] font-mono-nums font-bold px-1.5 py-0.2 rounded border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] flex items-center gap-1">
+                  <span className="ping-green-manual" />
+                  LIVE
+                </span>
+              ) : account.syncStatus === 'AUTH_ERROR' ? (
+                <span className="text-[9px] font-mono-nums font-bold px-1.5 py-0.2 rounded border border-amber-300 bg-amber-50 text-amber-800">
+                  AUTH REQ
+                </span>
+              ) : (
+                <span className="text-[9px] font-mono-nums font-bold px-1.5 py-0.2 rounded border border-slate-200 bg-slate-50 text-slate-500">
+                  NOT SYNCED
+                </span>
+              )}
+              {account.liveDeltaViews ? (
+                <span className="text-[#15803D] bg-[#F0FDF4] px-1 py-0.2 rounded border border-[#86EFAC] live-delta-tick">
+                  &Delta; +{account.liveDeltaViews}
+                </span>
+              ) : null}
             </div>
           </div>
 
@@ -120,7 +135,7 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
                 {account.accountName}
               </h3>
               <p className="text-[10px] font-mono-nums text-slate-400 truncate">
-                OP: {account.inChargePerson || 'UNASSIGNED'} &bull; CH: {account.channelId ? account.channelId.slice(0, 14) + '...' : 'DIRECT'}
+                OP: {account.inChargePerson || 'UNASSIGNED'} &bull; CH: {account.channelId ? account.channelId.slice(0, 14) + '...' : (account.instagramUsername ? `@${account.instagramUsername}` : 'DIRECT')}
               </p>
             </div>
 
@@ -184,7 +199,9 @@ export const CeoSketchAccountBox: React.FC<Props> = ({ account, onSelectAccount 
                 {isYouTube ? 'Subscribers' : 'Followers'}
               </span>
               <span className="text-xs sm:text-sm font-extrabold block text-slate-900">
-                {account.lifetimeSubscribers !== null ? account.lifetimeSubscribers.toLocaleString() : 'N/A'}
+                {account.lifetimeSubscribers !== null && account.lifetimeSubscribers !== undefined
+                  ? account.lifetimeSubscribers.toLocaleString()
+                  : account.syncStatus === 'NOT_SYNCED' ? 'Not synced' : '0'}
               </span>
               <span className="text-[8px] text-slate-400 block font-normal">
                 Tgt: {account.targets.minSubscribers?.toLocaleString() ?? 'Unset'}

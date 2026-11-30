@@ -56,24 +56,25 @@ export function App() {
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
   );
 
-  // Telemetry refresh routine
-  const refreshTelemetry = useCallback(() => {
+  // Real-time telemetry & API accounts refresh routine (no fake random numbers)
+  const refreshTelemetry = useCallback(async () => {
     setIsRefreshing(true);
-    setAccounts((prev) =>
-      prev.map((acc) => {
-        const delta = Math.floor(Math.random() * 20);
-        return {
-          ...acc,
-          lastRefreshedAt: new Date().toISOString(),
-          todayViews: acc.todayViews !== null ? acc.todayViews + delta : null,
-          lifetimeViews: acc.lifetimeViews !== null ? acc.lifetimeViews + delta : null
-        };
-      })
-    );
-    setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-    setTimeout(() => {
+    try {
+      const synced = await liveMetricsService.syncAccountsWithLiveApi(accounts, true);
+      setAccounts(synced);
+      setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    } catch {
+      // Keep real accounts on failure
+    } finally {
       setIsRefreshing(false);
-    }, 400);
+    }
+  }, [accounts]);
+
+  // Initial mount live sync check
+  useEffect(() => {
+    liveMetricsService.syncAccountsWithLiveApi(accounts, false).then((synced) => {
+      setAccounts(synced);
+    });
   }, []);
 
   // Supabase Realtime Subscription (if connected)

@@ -92,6 +92,7 @@ export interface SocialAccount {
   notes?: string;
   targets: AccountTargets;
   dataSource: 'PUBLIC_API' | 'OAUTH_PRIVATE' | 'OFFLINE_SNAPSHOT' | 'NOT_CONNECTED';
+  syncStatus?: 'SYNCED' | 'NOT_SYNCED' | 'AUTH_ERROR';
   lastRefreshedAt: string | null;
 
   // Real or Snapshot analytics values

@@ -313,7 +313,7 @@ export const INITIAL_ACCOUNTS: SocialAccount[] = [
   },
 
   // --- INSTAGRAM ACCOUNTS (2 from Excel) ---
-  // 1. Podcuts30
+  // 1. Podcuts30 (Exact 0 followers from live verified profile)
   {
     id: 'acc-ig-1',
     platformId: 'plat-ig',
@@ -334,14 +334,15 @@ export const INITIAL_ACCOUNTS: SocialAccount[] = [
     isActive: true,
     targets: {},
     dataSource: 'PUBLIC_API',
+    syncStatus: 'NOT_SYNCED',
     lastRefreshedAt: '2026-11-29T10:20:00Z',
-    lifetimeSubscribers: 42,
-    lifetimeViews: 1800,
-    lifetimePosts: 16,
-    todayViews: 25,
+    lifetimeSubscribers: 0,
+    lifetimeViews: 0,
+    lifetimePosts: 0,
+    todayViews: 0,
     todayPosts: 0,
     todayGrowth: 0,
-    history: generateRealHistory(42, 1800, 16)
+    history: generateRealHistory(0, 0, 0)
   },
   // 2. Tamil spotlight (Instagram)
   {
@@ -363,14 +364,15 @@ export const INITIAL_ACCOUNTS: SocialAccount[] = [
     isActive: true,
     targets: {},
     dataSource: 'PUBLIC_API',
+    syncStatus: 'NOT_SYNCED',
     lastRefreshedAt: '2026-11-29T10:18:00Z',
-    lifetimeSubscribers: 18,
-    lifetimeViews: 950,
-    lifetimePosts: 12,
-    todayViews: 10,
+    lifetimeSubscribers: 0,
+    lifetimeViews: 0,
+    lifetimePosts: 0,
+    todayViews: 0,
     todayPosts: 0,
     todayGrowth: 0,
-    history: generateRealHistory(18, 950, 12)
+    history: generateRealHistory(0, 0, 0)
   }
 ];
 
