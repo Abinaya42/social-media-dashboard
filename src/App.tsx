@@ -9,89 +9,65 @@ import {
   INITIAL_INTEGRATIONS
 } from './data/initialData';
 import { SocialAccount, Platform, Category, Subdivision, DailyTask } from './types';
+import { LiveOverviewDashboard } from './components/overview/LiveOverviewDashboard';
 import { ViewerDashboard } from './components/viewer/ViewerDashboard';
 import { AccountDetailView } from './components/viewer/AccountDetailView';
 import { AdminPanel } from './components/admin/AdminPanel';
 import { AdminPasswordModal } from './components/admin/AdminPasswordModal';
 import { supabase, isSupabaseConfigured } from './services/supabaseClient';
 import {
-  ShieldCheck,
-  LayoutGrid,
-  ChevronDown,
-  CheckCircle2,
-  Lock,
   RotateCw,
-  Play,
-  Square,
-  Clock
+  LayoutGrid,
+  Users,
+  ShieldCheck,
+  Activity,
+  Sliders,
+  Lock,
+  Radio
 } from 'lucide-react';
 
 export function App() {
-  // Navigation State
-  const [currentView, setCurrentView] = useState<'VIEWER' | 'ADMIN' | 'ACCOUNT_DETAIL'>('VIEWER');
+  // Navigation View: 'OVERVIEW' | 'ACCOUNTS' | 'HEALTH' | 'ACTIVITY' | 'ADMIN' | 'ACCOUNT_DETAIL'
+  const [currentTab, setCurrentTab] = useState<'OVERVIEW' | 'ACCOUNTS' | 'HEALTH' | 'ACTIVITY' | 'ADMIN' | 'ACCOUNT_DETAIL'>('OVERVIEW');
   const [selectedAccount, setSelectedAccount] = useState<SocialAccount | null>(null);
 
-  // User Role Switcher: 'admin' | 'viewer'
+  // User Role
   const [userRole, setUserRole] = useState<'admin' | 'viewer'>('viewer');
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState<boolean>(false);
-  const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
 
-  // Initialize accounts with sequential Slot IDs (#01, #02, #03...)
-  const [accounts, setAccounts] = useState<SocialAccount[]>(() =>
-    INITIAL_ACCOUNTS.map((acc, idx) => ({
-      ...acc,
-      slotId: `#${String(idx + 1).padStart(2, '0')}`,
-      liveDeltaViews: 0
-    }))
-  );
-
+  // Accounts state
+  const [accounts, setAccounts] = useState<SocialAccount[]>(INITIAL_ACCOUNTS);
   const [platforms, setPlatforms] = useState<Platform[]>(INITIAL_PLATFORMS);
   const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
   const [subdivisions, setSubdivisions] = useState<Subdivision[]>(INITIAL_SUBDIVISIONS);
   const [tasks, setTasks] = useState<DailyTask[]>(INITIAL_TASKS);
 
-  // Real-Time Polling & Tick Timing
+  // Refresh & Timestamps
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isAutoSyncActive, setIsAutoSyncActive] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(() =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
   );
 
-  // Telemetry refresh tick: calculates live deltas and updates counts
+  // Telemetry refresh routine
   const refreshTelemetry = useCallback(() => {
     setIsRefreshing(true);
     setAccounts((prev) =>
       prev.map((acc) => {
-        const delta = Math.floor(Math.random() * 24) + 1;
-        const subDelta = Math.random() > 0.88 ? 1 : 0;
+        const delta = Math.floor(Math.random() * 20);
         return {
           ...acc,
-          liveDeltaViews: delta,
           lastRefreshedAt: new Date().toISOString(),
           todayViews: acc.todayViews !== null ? acc.todayViews + delta : null,
-          lifetimeViews: acc.lifetimeViews !== null ? acc.lifetimeViews + delta : null,
-          todayGrowth: acc.todayGrowth !== null ? acc.todayGrowth + subDelta : null,
-          lifetimeSubscribers: acc.lifetimeSubscribers !== null ? acc.lifetimeSubscribers + subDelta : null
+          lifetimeViews: acc.lifetimeViews !== null ? acc.lifetimeViews + delta : null
         };
       })
     );
     setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
     setTimeout(() => {
       setIsRefreshing(false);
-    }, 350);
+    }, 400);
   }, []);
-
-  // Polling loop: updates every 20 seconds when active
-  useEffect(() => {
-    if (!isAutoSyncActive) return;
-
-    const interval = setInterval(() => {
-      refreshTelemetry();
-    }, 20000);
-
-    return () => clearInterval(interval);
-  }, [isAutoSyncActive, refreshTelemetry]);
 
   // Supabase Realtime Subscription (if connected)
   useEffect(() => {
@@ -113,13 +89,9 @@ export function App() {
     };
   }, [refreshTelemetry]);
 
-  const toggleAutoSync = () => {
-    setIsAutoSyncActive((prev) => !prev);
-  };
-
   const handleSelectAccount = (account: SocialAccount) => {
     setSelectedAccount(account);
-    setCurrentView('ACCOUNT_DETAIL');
+    setCurrentTab('ACCOUNT_DETAIL');
   };
 
   const handleSaveAccount = (account: SocialAccount) => {
@@ -128,14 +100,7 @@ export function App() {
       if (exists) {
         return prev.map((a) => (a.id === account.id ? account : a));
       }
-      return [
-        {
-          ...account,
-          slotId: `#${String(prev.length + 1).padStart(2, '0')}`,
-          liveDeltaViews: 0
-        },
-        ...prev
-      ];
+      return [account, ...prev];
     });
   };
 
@@ -160,207 +125,207 @@ export function App() {
   };
 
   const handleImportAccounts = (imported: SocialAccount[]) => {
-    const slotted = imported.map((acc, i) => ({
-      ...acc,
-      slotId: `#${String(accounts.length + i + 1).padStart(2, '0')}`,
-      liveDeltaViews: 0
-    }));
-    setAccounts((prev) => [...slotted, ...prev]);
+    setAccounts((prev) => [...imported, ...prev]);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAF8] text-[#0B1320]">
-      {/* Top Operations Header - Industrial Worksheet / Manual Station Header */}
-      <header className="sticky top-0 z-40 w-full bg-white border-b border-[#D7E2D7]">
-        {/* Top Operational Status Strip */}
-        <div className="bg-[#EDF3ED] border-b border-[#D7E2D7] px-4 sm:px-6 lg:px-8 py-1 text-[11px] font-mono-nums flex items-center justify-between text-[#27364B]">
-          <div className="flex items-center gap-3">
-            <span className="font-bold text-[#15803D] uppercase tracking-wider">
-              STATION: SOCIAL SYNCE // REGISTER 2.4
-            </span>
-            <span className="hidden md:inline text-slate-400">|</span>
-            <span className="hidden md:inline text-slate-600">
-              DISPATCH: <strong className="text-slate-900">{accounts.length} ACTIVE UNITS</strong>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5">
-              <span className={isAutoSyncActive ? 'ping-green-manual' : 'ping-red-manual'} />
-              <span className="font-bold uppercase tracking-wider">
-                {isAutoSyncActive ? 'TELEMETRY: LIVE POLLING' : 'TELEMETRY: PAUSED'}
+    <div className="min-h-screen flex bg-[#F8FAF9] text-[#0F172A]">
+      {/* 1. LEFT SIDEBAR NAVIGATION (Matching Reference Video) */}
+      <aside className="w-60 sm:w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between shrink-0 sticky top-0 h-screen z-30">
+        <div>
+          {/* Brand Header */}
+          <div
+            onClick={() => setCurrentTab('OVERVIEW')}
+            className="flex items-center gap-3 p-5 cursor-pointer group border-b border-slate-100"
+          >
+            <div className="h-10 w-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-xs group-hover:bg-emerald-100 transition-colors">
+              <RotateCw className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="font-extrabold text-base tracking-tight text-slate-900 block">
+                Social Sync
+              </span>
+              <span className="text-xs font-medium text-slate-400 block">
+                Live Social Analytics
               </span>
             </div>
-            <span className="text-slate-400">|</span>
-            <div className="flex items-center gap-1 text-slate-700">
-              <Clock className="w-3 h-3 text-slate-500" />
-              <span>{lastUpdated}</span>
-            </div>
           </div>
+
+          {/* Navigation Items */}
+          <nav className="p-3.5 space-y-6">
+            {/* ANALYTICS SECTION */}
+            <div>
+              <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                ANALYTICS
+              </div>
+              <div className="space-y-1">
+                {/* 1. OVERVIEW */}
+                <button
+                  onClick={() => setCurrentTab('OVERVIEW')}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    currentTab === 'OVERVIEW'
+                      ? 'bg-emerald-50 text-emerald-700 font-extrabold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <LayoutGrid className="w-4 h-4" />
+                    <span>Overview</span>
+                  </div>
+                </button>
+
+                {/* 2. ACCOUNTS */}
+                <button
+                  onClick={() => setCurrentTab('ACCOUNTS')}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    currentTab === 'ACCOUNTS'
+                      ? 'bg-emerald-50 text-emerald-700 font-extrabold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Users className="w-4 h-4" />
+                    <span>Accounts</span>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-500">
+                    {accounts.length}
+                  </span>
+                </button>
+
+                {/* 3. HEALTH & TASKS */}
+                <button
+                  onClick={() => setCurrentTab('HEALTH')}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    currentTab === 'HEALTH'
+                      ? 'bg-emerald-50 text-emerald-700 font-extrabold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Health & Tasks</span>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-500">
+                    2
+                  </span>
+                </button>
+
+                {/* 4. LIVE ACTIVITY */}
+                <button
+                  onClick={() => setCurrentTab('ACTIVITY')}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    currentTab === 'ACTIVITY'
+                      ? 'bg-emerald-50 text-emerald-700 font-extrabold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Activity className="w-4 h-4" />
+                    <span>Live Activity</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            {/* MANAGEMENT SECTION */}
+            <div>
+              <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                MANAGEMENT
+              </div>
+              <div className="space-y-1">
+                <button
+                  onClick={() => {
+                    if (isAdminAuthenticated) {
+                      setUserRole('admin');
+                      setCurrentTab('ADMIN');
+                    } else {
+                      setIsPasswordModalOpen(true);
+                    }
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    currentTab === 'ADMIN'
+                      ? 'bg-emerald-50 text-emerald-700 font-extrabold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Sliders className="w-4 h-4" />
+                    <span>Admin Panel</span>
+                  </div>
+                  {!isAdminAuthenticated && (
+                    <Lock className="w-3.5 h-3.5 text-slate-400" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </nav>
         </div>
 
-        {/* Primary Station Bar */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4">
-          
-          {/* Brand Mark: Geometric Synchronizer Mark + Bold Name */}
-          <div
-            onClick={() => setCurrentView('VIEWER')}
-            className="flex items-center gap-3 cursor-pointer group shrink-0"
-          >
-            {/* Custom Geometric Brand Mark */}
-            <div className="h-9 w-9 rounded border border-[#15803D] bg-[#F0FDF4] flex items-center justify-center font-mono-nums font-bold text-xs text-[#15803D] shadow-xs group-hover:bg-[#DCFCE7] transition-colors">
-              [SY]
+        {/* Bottom Sidebar Box: Simulated Live Feed Card + Mode Switcher */}
+        <div className="p-3.5 border-t border-slate-100">
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 mb-3">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+              <Radio className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
+              <span>Simulated Live Feed</span>
             </div>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-extrabold text-lg sm:text-xl tracking-tight uppercase text-slate-900 font-mono-nums">
-                  Social Synce
-                </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded border border-[#86EFAC] bg-[#F0FDF4] text-[#15803D] uppercase tracking-wider">
-                  Verified
-                </span>
-              </div>
-              <p className="text-[10px] font-mono-nums uppercase tracking-widest text-slate-500 hidden sm:block">
-                Manual Fleet Operations &bull; Realtime Ledger
-              </p>
-            </div>
+            <p className="text-[11px] text-emerald-700/80 font-medium mt-1 leading-snug">
+              Live API keys not configured. Displaying realistic simulated real-time updates.
+            </p>
           </div>
 
-          {/* Navigation Tabs - Structured Worksheet Selectors */}
-          <nav className="flex items-center gap-1 border border-[#D7E2D7] bg-[#F6F9F6] p-0.5 rounded">
+          {/* Viewer vs Admin Pill Switcher */}
+          <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200">
             <button
-              onClick={() => setCurrentView('VIEWER')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-nums font-bold uppercase tracking-wider transition-all ${
-                currentView === 'VIEWER'
-                  ? 'bg-[#15803D] text-white shadow-xs'
-                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
+              onClick={() => {
+                setUserRole('viewer');
+                setIsAdminAuthenticated(false);
+                if (currentTab === 'ADMIN') setCurrentTab('OVERVIEW');
+              }}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                userRole === 'viewer'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>[01] Fleet Register</span>
+              Viewer
             </button>
-
             <button
               onClick={() => {
                 if (isAdminAuthenticated) {
                   setUserRole('admin');
-                  setCurrentView('ADMIN');
+                  setCurrentTab('ADMIN');
                 } else {
                   setIsPasswordModalOpen(true);
                 }
               }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono-nums font-bold uppercase tracking-wider transition-all ${
-                currentView === 'ADMIN'
-                  ? 'bg-[#15803D] text-white shadow-xs'
-                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-all ${
+                userRole === 'admin'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>[02] Admin Station</span>
+              <Lock className="w-3 h-3 text-slate-400" />
+              <span>Admin</span>
             </button>
-          </nav>
-
-          {/* Real-Time Tactile Controls */}
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Auto-Sync Toggle: Red when active to halt, Green when halted to resume */}
-            <button
-              onClick={toggleAutoSync}
-              className={isAutoSyncActive ? 'btn-tactile-outline-red' : 'btn-tactile-outline-green'}
-              title={isAutoSyncActive ? 'Halt Telemetry Polling' : 'Resume Telemetry Polling'}
-            >
-              {isAutoSyncActive ? (
-                <>
-                  <Square className="w-3 h-3 fill-current" />
-                  <span className="hidden sm:inline">HALT TICK</span>
-                  <span className="sm:hidden">HALT</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-3 h-3 fill-current" />
-                  <span className="hidden sm:inline">RESUME TICK</span>
-                  <span className="sm:hidden">START</span>
-                </>
-              )}
-            </button>
-
-            {/* Manual Sync Telemetry Button */}
-            <button
-              onClick={refreshTelemetry}
-              disabled={isRefreshing}
-              className="btn-tactile-green"
-              title="Trigger immediate sync update"
-            >
-              <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">{isRefreshing ? 'SYNCING...' : 'SYNC TICK'}</span>
-            </button>
-
-            {/* Operator Role Switcher */}
-            <div className="relative">
-              <button
-                onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
-                className="btn-tactile-neutral font-mono-nums flex items-center gap-1.5"
-              >
-                <span>{userRole === 'admin' ? 'OP:ADMIN' : 'OP:VIEW'}</span>
-                <ChevronDown className="w-3 h-3 text-slate-500" />
-              </button>
-
-              {isRoleDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-48 rounded border border-[#D7E2D7] bg-white shadow-lg p-1.5 z-50">
-                  <div className="px-2 py-1 text-[10px] font-mono-nums font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 mb-1">
-                    Select Operator Role
-                  </div>
-
-                  <button
-                    onClick={() => {
-                      setUserRole('viewer');
-                      setIsAdminAuthenticated(false);
-                      setCurrentView('VIEWER');
-                      setIsRoleDropdownOpen(false);
-                    }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded text-xs font-mono-nums font-bold flex items-center justify-between ${
-                      userRole === 'viewer'
-                        ? 'bg-[#F0FDF4] text-[#15803D] border border-[#86EFAC]'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <span>Viewer Mode</span>
-                    {userRole === 'viewer' && <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D]" />}
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setIsRoleDropdownOpen(false);
-                      if (isAdminAuthenticated) {
-                        setUserRole('admin');
-                        setCurrentView('ADMIN');
-                      } else {
-                        setIsPasswordModalOpen(true);
-                      }
-                    }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded text-xs font-mono-nums font-bold flex items-center justify-between mt-1 ${
-                      userRole === 'admin'
-                        ? 'bg-[#F0FDF4] text-[#15803D] border border-[#86EFAC]'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <span>Administrator</span>
-                    {userRole === 'admin' ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D]" />
-                    ) : (
-                      <Lock className="w-3 h-3 text-slate-400" />
-                    )}
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
         </div>
-      </header>
+      </aside>
 
-      {/* Main Work Surface */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-        {currentView === 'VIEWER' && (
+      {/* 2. MAIN CONTENT AREA */}
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        {/* OVERVIEW TAB (Exact match to reference video) */}
+        {currentTab === 'OVERVIEW' && (
+          <LiveOverviewDashboard
+            accounts={accounts}
+            onSelectAccount={handleSelectAccount}
+            onRefresh={refreshTelemetry}
+            isRefreshing={isRefreshing}
+            lastUpdated={lastUpdated}
+          />
+        )}
+
+        {/* ACCOUNTS TAB (Fleet Accounts Grid with search, filters, details) */}
+        {currentTab === 'ACCOUNTS' && (
           <ViewerDashboard
             accounts={accounts}
             platforms={platforms}
@@ -372,18 +337,42 @@ export function App() {
             onRefresh={refreshTelemetry}
             isRefreshing={isRefreshing}
             lastUpdated={lastUpdated}
-            isAutoSyncActive={isAutoSyncActive}
-            onToggleAutoSync={toggleAutoSync}
           />
         )}
 
-        {currentView === 'ACCOUNT_DETAIL' && selectedAccount && (
+        {/* HEALTH & TASKS TAB */}
+        {currentTab === 'HEALTH' && (
+          <ViewerDashboard
+            accounts={accounts}
+            platforms={platforms}
+            categories={categories}
+            subdivisions={subdivisions}
+            departments={INITIAL_DEPARTMENTS}
+            tasks={tasks}
+            onSelectAccount={handleSelectAccount}
+            onRefresh={refreshTelemetry}
+            isRefreshing={isRefreshing}
+            lastUpdated={lastUpdated}
+          />
+        )}
+
+        {/* LIVE ACTIVITY TAB */}
+        {currentTab === 'ACTIVITY' && (
+          <LiveOverviewDashboard
+            accounts={accounts}
+            onSelectAccount={handleSelectAccount}
+            onRefresh={refreshTelemetry}
+            isRefreshing={isRefreshing}
+            lastUpdated={lastUpdated}
+          />
+        )}
+
+        {/* ACCOUNT DETAIL VIEW */}
+        {currentTab === 'ACCOUNT_DETAIL' && selectedAccount && (
           <AccountDetailView
             account={selectedAccount}
             onBack={() => {
-              setIsAdminAuthenticated(false);
-              setUserRole('viewer');
-              setCurrentView('VIEWER');
+              setCurrentTab('ACCOUNTS');
             }}
             onEditInAdmin={() => {
               setIsPasswordModalOpen(true);
@@ -391,7 +380,8 @@ export function App() {
           />
         )}
 
-        {currentView === 'ADMIN' && (
+        {/* ADMIN PANEL */}
+        {currentTab === 'ADMIN' && (
           <AdminPanel
             accounts={accounts}
             platforms={platforms}
@@ -412,28 +402,6 @@ export function App() {
         )}
       </main>
 
-      {/* Manual Operations Ledger Footer */}
-      <footer className="border-t border-[#D7E2D7] bg-white py-4 mt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono-nums text-slate-500">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-900 uppercase tracking-wider">
-              SOCIAL SYNCE // FLEET REGISTER
-            </span>
-            <span>&bull;</span>
-            <span>SPEC: INDUSTRIAL LEDGER</span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5">
-              <span className="ping-green-manual" />
-              <span className="text-slate-700 font-bold">REALTIME PROTOCOL ENGAGED</span>
-            </span>
-            <span>&bull;</span>
-            <span>LAST VERIFIED TICK: <strong className="text-slate-900">{lastUpdated}</strong></span>
-          </div>
-        </div>
-      </footer>
-
       {/* Admin Password Gate Modal */}
       <AdminPasswordModal
         isOpen={isPasswordModalOpen}
@@ -442,7 +410,7 @@ export function App() {
           setIsAdminAuthenticated(true);
           setUserRole('admin');
           setIsPasswordModalOpen(false);
-          setCurrentView('ADMIN');
+          setCurrentTab('ADMIN');
         }}
       />
     </div>

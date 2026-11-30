@@ -2,278 +2,91 @@
 
 @layer base {
   :root {
-    /* Social Synce Manual Operations & Ledger Palette (Pure White & Industrial Green) */
-    --sheet-bg: #FFFFFF;
-    --sheet-surface: #F6F9F6;
-    --sheet-surface-alt: #EDF3ED;
-    --sheet-border: #D7E2D7;
-    --sheet-border-strong: #B3C7B3;
-    --sheet-grid-line: #E3ECE3;
+    /* Social Sync Clean Palette - Matching Reference Video */
+    --bg-page: #F8FAF9;
+    --bg-sidebar: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-surface-subtle: #F0FDF4;
+    --bg-accent-soft: #DCFCE7;
+    
+    --text-primary: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #64748B;
+    --text-subtle: #94A3B8;
 
-    --ink-primary: #0B1320;
-    --ink-secondary: #27364B;
-    --ink-muted: #5A6D82;
-    --ink-subtle: #8A9BA8;
+    --color-green-primary: #16A34A;
+    --color-green-light: #22C55E;
+    --color-green-dark: #15803D;
+    
+    --border-color: #E2E8F0;
+    --border-subtle: #EDF2F7;
+    --border-green: #86EFAC;
 
-    /* Tactile Green Action Ink */
-    --green-action: #15803D;
-    --green-action-hover: #166534;
-    --green-action-border: #14532D;
-    --green-surface: #DCFCE7;
-    --green-surface-subtle: #F0FDF4;
-    --green-border-subtle: #86EFAC;
-
-    /* Tactile Red Alert Ink */
-    --red-action: #DC2626;
-    --red-action-hover: #B91C1C;
-    --red-action-border: #991B1B;
-    --red-surface: #FEE2E2;
-    --red-surface-subtle: #FEF2F2;
-    --red-border-subtle: #FCA5A5;
-
-    --font-mono-numbers: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
   }
 
   * {
-    border-color: var(--sheet-border);
+    border-color: var(--border-color);
   }
 
   body {
-    background-color: #F8FAF8;
-    color: var(--ink-primary);
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.45;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 }
 
-/* Monospace Tabular Figures */
-.font-mono-nums {
-  font-family: var(--font-mono-numbers);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Ledger Card Container - Crisp Manual Worksheet Card */
-.ledger-slip {
+/* Card Styling matching reference video */
+.sync-card {
   background-color: #FFFFFF;
-  border: 1px solid var(--sheet-border);
-  border-radius: 6px;
-  box-shadow: 0 1px 1px 0 rgba(11, 19, 32, 0.04);
-  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  box-shadow: var(--card-shadow);
+  transition: all 0.2s ease-in-out;
 }
 
-.ledger-slip:hover {
-  border-color: var(--sheet-border-strong);
-  box-shadow: 0 2px 4px 0 rgba(21, 128, 61, 0.08);
-}
-
-/* Row & Column Dividers */
-.ledger-cell-divider {
-  border-color: var(--sheet-grid-line);
-}
-
-/* TACTILE GREEN BUTTONS */
-.btn-tactile-green {
-  background-color: var(--green-action);
-  color: #FFFFFF;
-  border: 1px solid var(--green-action-border);
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.025em;
-  border-radius: 5px;
-  padding: 0.4rem 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.2), 0 1px 2px 0 rgba(20, 83, 45, 0.25);
-  transition: all 0.1s ease-in-out;
-}
-
-.btn-tactile-green:hover:not(:disabled) {
-  background-color: var(--green-action-hover);
-  border-color: #0F3F22;
-}
-
-.btn-tactile-green:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.2);
-}
-
-.btn-tactile-green:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-/* TACTILE OUTLINE GREEN BUTTON */
-.btn-tactile-outline-green {
-  background-color: var(--green-surface-subtle);
-  color: var(--green-action);
-  border: 1px solid var(--green-border-subtle);
-  font-weight: 700;
-  font-size: 0.75rem;
-  border-radius: 5px;
-  padding: 0.4rem 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  transition: all 0.1s ease-in-out;
-}
-
-.btn-tactile-outline-green:hover:not(:disabled) {
-  background-color: var(--green-surface);
-  border-color: var(--green-action);
-}
-
-.btn-tactile-outline-green:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-/* TACTILE RED BUTTONS */
-.btn-tactile-red {
-  background-color: var(--red-action);
-  color: #FFFFFF;
-  border: 1px solid var(--red-action-border);
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.025em;
-  border-radius: 5px;
-  padding: 0.4rem 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.2), 0 1px 2px 0 rgba(153, 27, 27, 0.25);
-  transition: all 0.1s ease-in-out;
-}
-
-.btn-tactile-red:hover:not(:disabled) {
-  background-color: var(--red-action-hover);
-  border-color: #7F1D1D;
-}
-
-.btn-tactile-red:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.2);
-}
-
-.btn-tactile-red:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-/* TACTILE OUTLINE RED BUTTON */
-.btn-tactile-outline-red {
-  background-color: var(--red-surface-subtle);
-  color: var(--red-action);
-  border: 1px solid var(--red-border-subtle);
-  font-weight: 700;
-  font-size: 0.75rem;
-  border-radius: 5px;
-  padding: 0.4rem 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  transition: all 0.1s ease-in-out;
-}
-
-.btn-tactile-outline-red:hover:not(:disabled) {
-  background-color: var(--red-surface);
-  border-color: var(--red-action);
-}
-
-.btn-tactile-outline-red:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-/* NEUTRAL TACTILE BUTTON */
-.btn-tactile-neutral {
-  background-color: #FFFFFF;
-  color: var(--ink-secondary);
-  border: 1px solid var(--sheet-border);
-  font-weight: 700;
-  font-size: 0.75rem;
-  border-radius: 5px;
-  padding: 0.4rem 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  transition: all 0.1s ease-in-out;
-}
-
-.btn-tactile-neutral:hover:not(:disabled) {
-  background-color: var(--sheet-surface);
-  border-color: var(--sheet-border-strong);
-  color: var(--ink-primary);
-}
-
-.btn-tactile-neutral:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-/* Precision Pulsing Telemetry Dot */
-@keyframes manual-ping {
+/* Pulse animation */
+@keyframes sync-pulse-dot {
   0% {
-    box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.7);
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
   }
   70% {
-    box-shadow: 0 0 0 5px rgba(21, 128, 61, 0);
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(21, 128, 61, 0);
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
   }
 }
 
-.ping-green-manual {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
+.sync-live-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 9999px;
-  background-color: #15803D;
-  animation: manual-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-.ping-red-manual {
+  background-color: #22C55E;
   display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background-color: #DC2626;
+  animation: sync-pulse-dot 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-/* Delta Tick Animation */
-@keyframes tick-flash {
-  0% {
-    background-color: #86EFAC;
-    color: #064E3B;
-  }
-  100% {
-    background-color: transparent;
-  }
-}
-
-.live-delta-tick {
-  animation: tick-flash 1.2s ease-out;
-}
-
-/* Clean Technical Scrollbar */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #EDF3ED;
+  background: #F1F5F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #B3C7B3;
+  background: #CBD5E1;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8FA78F;
+  background: #94A3B8;
 }
